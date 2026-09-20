@@ -1,44 +1,76 @@
-version: '3.8'
-
 services:
-  # PHP Application Server
+  # PHP application server (php-fpm)
   app:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        UID: ${DOCKER_UID:-1000}
+        GID: ${DOCKER_GID:-1000}
     image: can-i-apply-app
     restart: unless-stopped
     working_dir: /var/www
+    environment:
+      # Always point at the compose MySQL service, whatever .env says.
+      # (DB_CONNECTION is deliberately not set here so phpunit.xml can switch
+      # tests to in-memory sqlite instead of touching the dev database.)
+      DB_HOST: db
+      DB_PORT: 3306
     volumes:
       - .:/var/www
     networks:
       - laravel
+    depends_on:
+      db:
+        condition: service_healthy
 
-  # Nginx Web Server
+  # Nginx web server -> http://localhost:8080
   webserver:
     image: nginx:alpine
     restart: unless-stopped
     ports:
-      - "8080:80"
+      - "${APP_PORT:-8080}:80"
     volumes:
-      - .:/var/www
-      - ./docker-compose/nginx:/etc/nginx/conf.d/
+      - .:/var/www:ro
+      - ./docker-compose/nginx:/etc/nginx/conf.d/:ro
     networks:
       - laravel
     depends_on:
       - app
 
-  # MySQL Database
+  # MySQL database
   db:
     image: mysql:8.0
     restart: unless-stopped
     ports:
-      - "3306:3306"
+      - "${DB_FORWARD_PORT:-3306}:3306"
     environment:
       MYSQL_DATABASE: ${DB_DATABASE}
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
     volumes:
       - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - laravel
+
+  # Vite dev server (optional): docker compose --profile frontend up -d
+  node:
+    image: node:22-alpine
+    profiles: ["frontend"]
+    working_dir: /var/www
+    user: "${DOCKER_UID:-1000}:${DOCKER_GID:-1000}"
+    environment:
+      HOME: /tmp
+      VITE_DEV_SERVER_ORIGIN: http://localhost:5173
+    command: sh -c "npm install --ignore-scripts && npm run dev -- --host 0.0.0.0"
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/var/www
     networks:
       - laravel
 
