@@ -1,1 +1,27 @@
-//
+// Disable a form's submit button while it is being processed. Analysis calls
+// an LLM and can take a while, so this stops accidental double submissions.
+document.querySelectorAll('form[data-loading-text]').forEach((form) => {
+    form.addEventListener('submit', () => {
+        const button = form.querySelector('button[type="submit"]');
+
+        if (button) {
+            button.disabled = true;
+            button.textContent = form.dataset.loadingText;
+        }
+    });
+});
+
+// Picking an OpenAI-compatible preset fills in its base URL.
+document.querySelectorAll('select[data-base-urls]').forEach((select) => {
+    const urls = JSON.parse(select.dataset.baseUrls);
+
+    select.addEventListener('change', () => {
+        const input = document.getElementById('base_url');
+
+        if (urls[select.value] && input) {
+            input.value = urls[select.value];
+        }
+    });
+});
+
+import './profile-form';
