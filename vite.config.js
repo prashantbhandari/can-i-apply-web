@@ -17,6 +17,8 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
+        // Set in docker-compose.yml so the browser is pointed at localhost, not 0.0.0.0
+        origin: process.env.VITE_DEV_SERVER_ORIGIN,
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },

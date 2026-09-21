@@ -7,3 +7,15 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+@layer components {
+    /* Shared look for text inputs, selects and textareas. */
+    .form-control {
+        @apply mt-1 block w-full rounded-[7px] border border-neutral-300 bg-white px-2.5 py-2 text-sm text-neutral-900 focus:border-blue-600 focus:outline-2 focus:outline-offset-1 focus:outline-blue-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100;
+    }
+
+    /* Secondary action buttons, e.g. "Remove" and "+ Add language". */
+    .btn-ghost {
+        @apply cursor-pointer rounded-[7px] border border-neutral-300 bg-white px-3.5 py-2 text-sm text-neutral-500 hover:brightness-95 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400;
+    }
+}

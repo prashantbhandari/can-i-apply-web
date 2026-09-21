@@ -1,0 +1,217 @@
+@php
+    $experience = $profile['experience'];
+    $location = $profile['location'];
+    $workAuth = $location['workAuth'];
+    $preferences = $profile['preferences'];
+
+    $educationLabels = ['none' => 'None', 'bootcamp' => 'Bootcamp', 'bachelors' => "Bachelor's", 'masters' => "Master's", 'phd' => 'PhD'];
+
+    // Shown checked or ticked as last submitted, falling back to the saved profile.
+    $isOn = fn (string $dotted, bool $saved): bool => (bool) old($dotted, $saved);
+
+    $languageRows = array_values(old('languages', $profile['languages']) ?: [['language' => 'English', 'proficiency' => 'professional']]);
+    $dealbreakerRows = array_values(old('customDealbreakers', $profile['customDealbreakers']));
+
+    // Re-open a collapsed section when a validation error is inside it.
+    $hasErrorsIn = fn (string ...$prefixes): bool => collect($errors->keys())->contains(
+        fn (string $key): bool => collect($prefixes)->contains(fn (string $prefix): bool => str_starts_with($key, $prefix))
+    );
+
+    $messages = [
+        ['id' => 'profile-errors', 'heading' => 'Still needed before analysis works:', 'items' => $validation['errors'], 'tone' => 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300'],
+        ['id' => 'profile-warnings', 'heading' => 'Worth filling in — these carry the most weight:', 'items' => $validation['warnings'], 'tone' => 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300'],
+    ];
+
+    $saved = session('profile_saved');
+@endphp
+
+<x-layouts.app title="Profile">
+    <form method="POST" action="{{ route('profile.update') }}" data-profile-form class="max-w-[780px] pb-24 text-sm">
+        @csrf
+        @method('PUT')
+
+        <section class="rounded-[10px] border border-neutral-300 bg-white px-[18px] pb-4 pt-[18px] dark:border-neutral-700 dark:bg-neutral-900">
+            <h1 class="mb-3.5 text-base font-semibold">Your profile</h1>
+
+            <span class="block font-semibold">Completeness <span id="completeness-pct">{{ $completeness }}%</span></span>
+            <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-800">
+                <i id="completeness-bar" class="block h-full bg-blue-600 transition-[width] duration-200" style="width: {{ $completeness }}%"></i>
+            </div>
+
+            @foreach ($messages as $message)
+                <div id="{{ $message['id'] }}" @class(['my-2.5 rounded-lg border px-3 py-2.5 text-[13px]', $message['tone'], 'hidden' => $message['items'] === []])>
+                    @if ($message['items'] !== [])
+                        <strong>{{ $message['heading'] }}</strong>
+                        <ul class="mt-1 list-disc pl-[18px]">
+                            @foreach ($message['items'] as $item)
+                                <li>{{ $item }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+            @endforeach
+
+            <x-profile.section title="Experience & stack" open>
+                <div class="flex flex-wrap gap-2.5 [&>*]:flex-[1_1_160px]">
+                    <x-form.input name="experience[yearsExperience]" label="Years of experience" note="required" type="number" min="0" max="60" step="1" :value="$experience['yearsExperience']" />
+                    <x-form.select name="experience[seniority]" label="Seniority" :options="$enums['seniority']" :value="$experience['seniority']" />
+                    <x-form.select name="experience[education]" label="Highest education" :options="$educationLabels" :value="$experience['education']" />
+                </div>
+
+                <x-form.tag-input name="experience[targetRoles]" label="Target role titles" :value="$experience['targetRoles']" placeholder="e.g. Backend Engineer — press Enter" />
+                <x-form.tag-input name="experience[primaryStack]" label="Primary stack" note="required" :value="$experience['primaryStack']" placeholder="e.g. PHP, Laravel, MySQL — press Enter" />
+                <x-form.tag-input name="experience[secondaryTech]" label="Secondary / familiar tech" :value="$experience['secondaryTech']" placeholder="e.g. Vue, Docker — press Enter" />
+            </x-profile.section>
+
+            <x-profile.section title="Location & work authorization" open>
+                <div class="flex flex-wrap gap-2.5 [&>*]:flex-[1_1_160px]">
+                    <x-form.input name="location[country]" label="Country of residence" note="required" list="country-list" placeholder="e.g. Nepal" :value="$location['country']" />
+                    <x-form.input name="location[timezone]" label="Timezone" note="required" list="tz-list" placeholder="e.g. Asia/Kathmandu" data-browser-timezone :value="$location['timezone']" />
+                </div>
+                <datalist id="country-list">
+                    @foreach ($countries as $country)
+                        <option>{{ $country }}</option>
+                    @endforeach
+                </datalist>
+                <datalist id="tz-list">
+                    @foreach ($timezones as $timezone)
+                        <option>{{ $timezone }}</option>
+                    @endforeach
+                </datalist>
+
+                <x-form.tag-input name="location[citizenships]" label="Citizenships" :value="$location['citizenships']" placeholder="e.g. Nepal — press Enter" />
+
+                <div>
+                    <span class="block font-semibold">
+                        How could you legally do this job?
+                        <span class="text-xs font-normal text-neutral-500 dark:text-neutral-400">required — tick every route that would work</span>
+                    </span>
+                    <fieldset class="mt-2 flex flex-col items-start gap-2">
+                        <x-form.check name="location[workAuth][remoteAnywhere]" label="Fully remote, hired from anywhere" :checked="$workAuth['remoteAnywhere']" />
+
+                        <x-form.check name="location[workAuth][remoteRegion]" label="Remote within a specific region" :checked="$workAuth['remoteRegion']" data-controls="wa-remoteRegion-sub" />
+                        <div id="wa-remoteRegion-sub" {{ $isOn('location.workAuth.remoteRegion', $workAuth['remoteRegion']) ? '' : 'hidden' }} class="w-full pl-6">
+                            <x-form.tag-input name="location[workAuth][remoteRegionList]" :value="$workAuth['remoteRegionList']" placeholder="Which regions? e.g. EU, UK — press Enter" />
+                        </div>
+
+                        <x-form.check name="location[workAuth][sponsorRelocate]" label="Company sponsors a visa and I relocate" :checked="$workAuth['sponsorRelocate']" />
+
+                        <x-form.check name="location[workAuth][existingAuth]" label="I already have work authorization" :checked="$workAuth['existingAuth']" data-controls="wa-existingAuth-sub" />
+                        <div id="wa-existingAuth-sub" {{ $isOn('location.workAuth.existingAuth', $workAuth['existingAuth']) ? '' : 'hidden' }} class="w-full pl-6">
+                            <x-form.checks name="location[workAuth][existingAuthList]" :options="$enums['existingAuth']" :selected="$workAuth['existingAuthList']" />
+                        </div>
+
+                        <x-form.check name="location[workAuth][relocateNoSponsor]" label="I can relocate without sponsorship (existing right to live there)" :checked="$workAuth['relocateNoSponsor']" />
+                    </fieldset>
+                </div>
+            </x-profile.section>
+
+            <x-profile.section title="Languages" :open="$hasErrorsIn('languages')">
+                <p class="text-xs text-neutral-500 dark:text-neutral-400">Lets the analyser tell "fluent German required" from "German is a plus".</p>
+                <div data-repeat="languages" data-next-index="{{ count($languageRows) }}">
+                    @foreach ($languageRows as $index => $row)
+                        <x-profile.language-row :index="$index" :row="$row" :proficiencies="$enums['proficiency']" />
+                    @endforeach
+                </div>
+                <template data-repeat-template="languages">
+                    <x-profile.language-row index="__INDEX__" :proficiencies="$enums['proficiency']" />
+                </template>
+                <button type="button" data-add-row="languages" class="btn-ghost">+ Add language</button>
+            </x-profile.section>
+
+            <x-profile.section title="Job preferences" :open="$hasErrorsIn('preferences')">
+                <x-form.checks name="preferences[employmentTypes]" label="Employment types accepted" note="required" :options="$enums['employmentTypes']" :selected="$preferences['employmentTypes']" />
+                <div class="text-[13px] text-neutral-500 dark:text-neutral-400">
+                    <x-form.check name="preferences[employmentTypesHard]" label="This is a hard requirement" :checked="$preferences['employmentTypesHard']" />
+                </div>
+
+                <x-form.checks name="preferences[workArrangement]" label="Work arrangement" note="required" :options="$enums['workArrangement']" :selected="$preferences['workArrangement']" />
+                <div class="text-[13px] text-neutral-500 dark:text-neutral-400">
+                    <x-form.check name="preferences[workArrangementHard]" label="This is a hard requirement" :checked="$preferences['workArrangementHard']" />
+                </div>
+
+                <x-form.select name="preferences[remoteScope]" label="Remote scope" :options="$enums['remoteScope']" :value="$preferences['remoteScope']" />
+
+                <div>
+                    <label for="preferences-minComp-amount" class="block font-semibold">Minimum compensation</label>
+                    <div class="mt-1 flex gap-2.5">
+                        <input
+                            id="preferences-minComp-amount"
+                            type="number"
+                            name="preferences[minComp][amount]"
+                            value="{{ old('preferences.minComp.amount', $preferences['minComp']['amount']) }}"
+                            min="0"
+                            step="100"
+                            placeholder="amount"
+                            class="form-control mt-0 min-w-0 flex-[1_1_120px]"
+                        >
+                        <select name="preferences[minComp][currency]" aria-label="Currency" class="form-control mt-0 w-[110px] flex-none">
+                            @foreach ($enums['currency'] as $currency)
+                                <option value="{{ $currency }}" @selected(old('preferences.minComp.currency', $preferences['minComp']['currency']) === $currency)>{{ $currency }}</option>
+                            @endforeach
+                        </select>
+                        <select name="preferences[minComp][period]" aria-label="Period" class="form-control mt-0 w-[110px] flex-none">
+                            @foreach ($enums['compPeriod'] as $period)
+                                <option value="{{ $period }}" @selected(old('preferences.minComp.period', $preferences['minComp']['period']) === $period)>{{ $period }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @foreach ($errors->get('preferences.minComp.*') as $fieldMessages)
+                        @foreach ($fieldMessages as $message)
+                            <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+                        @endforeach
+                    @endforeach
+                </div>
+                <div class="text-[13px] text-neutral-500 dark:text-neutral-400">
+                    <x-form.check name="preferences[minCompHard]" label="This is a hard requirement" :checked="$preferences['minCompHard']" />
+                </div>
+
+                <x-form.checks name="preferences[companySize]" label="Company size preference" :options="$enums['companySize']" :selected="$preferences['companySize']" />
+
+                <x-form.tag-input name="preferences[industriesToAvoid]" label="Industries to avoid" :value="$preferences['industriesToAvoid']" placeholder="e.g. gambling, defence, crypto — press Enter" />
+                <div class="text-[13px] text-neutral-500 dark:text-neutral-400">
+                    <x-form.check name="preferences[industriesToAvoidHard]" label="This is a hard requirement" :checked="$preferences['industriesToAvoidHard']" />
+                </div>
+
+                <x-form.select name="preferences[noticePeriod]" label="Notice period" :options="$enums['noticePeriod']" :value="$preferences['noticePeriod']" />
+            </x-profile.section>
+
+            <x-profile.section title="Custom dealbreakers" :open="$hasErrorsIn('customDealbreakers')">
+                <p class="text-xs text-neutral-500 dark:text-neutral-400">Free-text rules the form doesn't anticipate. Mark "hard" to make it block the verdict; leave it off to have it surface as a concern only.</p>
+                <div data-repeat="customDealbreakers" data-next-index="{{ count($dealbreakerRows) }}">
+                    @foreach ($dealbreakerRows as $index => $row)
+                        <x-profile.dealbreaker-row :index="$index" :row="$row" />
+                    @endforeach
+                </div>
+                <template data-repeat-template="customDealbreakers">
+                    <x-profile.dealbreaker-row index="__INDEX__" />
+                </template>
+                <button type="button" data-add-row="customDealbreakers" class="btn-ghost">+ Add rule</button>
+            </x-profile.section>
+
+            <x-profile.section title="Additional notes" :open="$hasErrorsIn('additionalNotes')">
+                <p class="text-xs text-neutral-500 dark:text-neutral-400">The escape hatch — anything the structured fields can't express.</p>
+                <textarea name="additionalNotes" aria-label="Additional notes" class="form-control min-h-[84px] resize-y">{{ old('additionalNotes', $profile['additionalNotes']) }}</textarea>
+                @error('additionalNotes')
+                    <p class="text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+                @enderror
+            </x-profile.section>
+        </section>
+
+        <div class="fixed inset-x-0 bottom-0 border-t border-neutral-300 bg-white py-3 dark:border-neutral-700 dark:bg-neutral-900">
+            <div class="mx-auto flex max-w-4xl items-center gap-3.5 px-4">
+                <button type="submit" class="cursor-pointer rounded-[7px] border border-blue-600 bg-blue-600 px-3.5 py-2 font-semibold text-white hover:brightness-95">Save</button>
+                <span
+                    id="status"
+                    role="status"
+                    aria-live="polite"
+                    @class([
+                        'text-[13px]',
+                        'text-green-700 dark:text-green-400' => $saved && $saved['ok'],
+                        'text-red-700 dark:text-red-400' => $saved && ! $saved['ok'],
+                    ])
+                >{{ $saved['message'] ?? '' }}</span>
+            </div>
+        </div>
+    </form>
+</x-layouts.app>
