@@ -31,6 +31,96 @@
         <p class="mt-1 text-sm text-ink-muted">This decides every verdict — the more complete it is, the sharper the analysis.</p>
     </div>
 
+    <section class="card mb-6 max-w-[780px] p-[18px] text-sm">
+        <div class="flex items-center justify-between gap-3">
+            <div>
+                <h2 class="text-sm font-semibold text-ink">Resume</h2>
+                <p class="mt-1 text-xs text-ink-muted">
+                    @if ($resume)
+                        We'll try to pull fields from it whenever you like — nothing is overwritten until you save.
+                    @else
+                        Upload one to autofill the fields below.
+                    @endif
+                </p>
+            </div>
+
+            @if ($resume && $resume->parsed_data)
+                <form method="POST" action="{{ route('profile.autofill') }}">
+                    @csrf
+                    <button type="submit" class="btn-primary shrink-0">
+                        <x-icon name="sparkles" class="size-4" />
+                        Autofill from resume
+                    </button>
+                </form>
+            @endif
+        </div>
+
+        @if ($resume)
+            @php
+                $sizeLabel = $resume->size >= 1024 * 1024
+                    ? number_format($resume->size / (1024 * 1024), 1).' MB'
+                    : number_format($resume->size / 1024, 0).' KB';
+            @endphp
+
+            <div class="mt-3 flex items-center gap-3 rounded-lg border border-border-subtle bg-surface-2/40 px-3.5 py-3">
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-ink-muted">
+                    <x-icon name="document-text" class="size-4.5" />
+                </span>
+
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-medium text-ink">{{ $resume->original_filename }}</p>
+                    <p class="text-xs text-ink-faint">
+                        Uploaded {{ $resume->created_at->diffForHumans() }} · {{ $sizeLabel }}
+                        @if ($resume->parsed_data !== null)
+                            · <span class="text-success-text">Parsed</span>
+                        @else
+                            · <span class="text-warning-text">Not parsed</span>
+                        @endif
+                    </p>
+                </div>
+
+                <form method="POST" action="{{ route('profile.resume.store') }}" enctype="multipart/form-data" data-loading-text="Replacing…" class="contents">
+                    @csrf
+                    <label class="btn-ghost inline-flex shrink-0 cursor-pointer items-center">
+                        <span data-loading-label>Replace</span>
+                        <input type="file" name="resume" accept=".pdf,.txt,application/pdf,text/plain" required aria-label="Replace resume" class="sr-only" data-auto-submit>
+                    </label>
+                </form>
+
+                <form method="POST" action="{{ route('profile.resume.destroy') }}" class="contents">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-text-danger shrink-0" aria-label="Remove resume">
+                        <x-icon name="trash" class="size-4" />
+                    </button>
+                </form>
+            </div>
+
+            @if ($resume->parse_error)
+                <p class="mt-3 flex items-start gap-2 rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-xs text-warning-text">
+                    <x-icon name="exclamation-triangle" class="mt-0.5 size-4 shrink-0" />
+                    <span>Couldn't auto-extract fields: {{ $resume->parse_error }}</span>
+                </p>
+            @endif
+        @else
+            <form method="POST" action="{{ route('profile.resume.store') }}" enctype="multipart/form-data" data-loading-text="Uploading and parsing…" class="mt-3">
+                @csrf
+                <label class="group flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 border-dashed border-border px-4 py-8 text-center transition-colors hover:border-primary hover:bg-surface-2/40">
+                    <span class="flex size-10 items-center justify-center rounded-full bg-surface-2 text-ink-muted transition-colors group-hover:text-primary">
+                        <x-icon name="document-text" class="size-5" />
+                    </span>
+                    <span class="text-sm font-medium text-ink" data-loading-label>Click to upload your resume</span>
+                    <span class="text-xs text-ink-faint">PDF or TXT, up to 5 MB</span>
+                    <input type="file" name="resume" accept=".pdf,.txt,application/pdf,text/plain" required aria-label="Resume file" class="sr-only" data-auto-submit>
+                </label>
+            </form>
+        @endif
+
+        @error('resume')
+            <p class="mt-2 text-xs text-danger-text">{{ $message }}</p>
+        @enderror
+    </section>
+
     <form method="POST" action="{{ route('profile.update') }}" data-profile-form class="max-w-[780px] pb-24 text-sm">
         @csrf
         @method('PUT')
