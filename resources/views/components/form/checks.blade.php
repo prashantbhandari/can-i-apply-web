@@ -6,23 +6,23 @@
 @endphp
 
 <fieldset>
-    <legend @class(['block font-semibold', 'sr-only' => $label === null])>
+    <legend @class(['block text-sm font-semibold text-ink', 'sr-only' => $label === null])>
         {{ $label }}
         @if ($note)
-            <span class="text-xs font-normal text-neutral-500 dark:text-neutral-400">{{ $note }}</span>
+            <span class="text-xs font-normal text-ink-faint">{{ $note }}</span>
         @endif
     </legend>
     <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1.5">
         @foreach ($options as $option)
-            <label class="inline-flex items-center gap-1.5 font-normal">
-                <input type="checkbox" name="{{ $name }}[]" value="{{ $option }}" @checked(in_array($option, $current, true))>
+            <label class="inline-flex cursor-pointer items-center gap-1.5 font-normal text-ink">
+                <input type="checkbox" name="{{ $name }}[]" value="{{ $option }}" class="size-4 cursor-pointer accent-primary" @checked(in_array($option, $current, true))>
                 <span>{{ $option }}</span>
             </label>
         @endforeach
     </div>
     @foreach ($errors->get($dotted.'.*') as $messages)
         @foreach ($messages as $message)
-            <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+            <p class="mt-1 text-xs text-danger-text">{{ $message }}</p>
         @endforeach
     @endforeach
 </fieldset>

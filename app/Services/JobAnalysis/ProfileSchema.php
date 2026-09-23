@@ -203,6 +203,22 @@ final class ProfileSchema
     }
 
     /**
+     * Lay resume-derived fields over an existing profile. Unlike merge(),
+     * which replaces every field with what was submitted (so clearing a
+     * field in the form clears it), this only applies fields the resume
+     * actually found — a field the resume left null, empty, or omitted
+     * leaves the profile's existing value untouched.
+     *
+     * @param  array<string, mixed>  $profile
+     * @param  array<string, mixed>  $found
+     * @return array<string, mixed>
+     */
+    public static function overlay(array $profile, array $found): array
+    {
+        return self::overlayValue($profile, $found);
+    }
+
+    /**
      * Turn raw form input (comma-separated text, checkboxes, loose strings)
      * into the profile shape. Empty language and dealbreaker rows are dropped.
      *
@@ -375,6 +391,31 @@ final class ProfileSchema
         }
 
         return is_array($over) ? $base : $over;
+    }
+
+    /**
+     * @return list<array{language: string, proficiency: string}>|array<string, mixed>|scalar|null
+     */
+    private static function overlayValue(mixed $base, mixed $found): mixed
+    {
+        if (! is_array($found)) {
+            return $base;
+        }
+
+        if (array_is_list($found)) {
+            return $found === [] ? $base : array_values($found);
+        }
+
+        $result = is_array($base) ? $base : [];
+        foreach ($found as $key => $value) {
+            if (is_array($value)) {
+                $result[$key] = self::overlayValue($result[$key] ?? null, $value);
+            } elseif ($value !== null && $value !== '') {
+                $result[$key] = $value;
+            }
+        }
+
+        return $result;
     }
 
     private static function text(mixed $value): string

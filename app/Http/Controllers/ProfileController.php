@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateProfileRequest;
 use App\Models\Profile;
+use App\Models\Resume;
 use App\Services\JobAnalysis\ProfileSchema;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -21,6 +22,7 @@ class ProfileController extends Controller
             'timezones' => ProfileSchema::TIMEZONE_SUGGESTIONS,
             'completeness' => ProfileSchema::completeness($profile),
             'validation' => ProfileSchema::validate($profile),
+            'resume' => Resume::current(),
         ]);
     }
 

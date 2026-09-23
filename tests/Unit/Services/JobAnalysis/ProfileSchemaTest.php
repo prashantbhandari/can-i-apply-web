@@ -158,4 +158,43 @@ class ProfileSchemaTest extends TestCase
         $this->assertSame(31, ProfileSchema::completeness(ProfileSchema::defaults()));
         $this->assertSame(56, ProfileSchema::completeness($this->completeProfile()));
     }
+
+    public function test_overlay_applies_fields_the_resume_found(): void
+    {
+        $profile = ProfileSchema::overlay(ProfileSchema::defaults(), [
+            'experience' => ['primaryStack' => ['PHP', 'Laravel'], 'yearsExperience' => 6],
+            'location' => ['country' => 'Nepal'],
+        ]);
+
+        $this->assertSame(['PHP', 'Laravel'], $profile['experience']['primaryStack']);
+        $this->assertSame(6, $profile['experience']['yearsExperience']);
+        $this->assertSame('Nepal', $profile['location']['country']);
+    }
+
+    public function test_overlay_leaves_fields_the_resume_did_not_find(): void
+    {
+        $base = ProfileSchema::defaults();
+        $base['location']['country'] = 'Existing Country';
+        $base['experience']['secondaryTech'] = ['Kept'];
+
+        $profile = ProfileSchema::overlay($base, [
+            'location' => ['country' => null],
+            'experience' => ['secondaryTech' => [], 'primaryStack' => ['PHP']],
+        ]);
+
+        $this->assertSame('Existing Country', $profile['location']['country']);
+        $this->assertSame(['Kept'], $profile['experience']['secondaryTech']);
+        $this->assertSame(['PHP'], $profile['experience']['primaryStack']);
+    }
+
+    public function test_overlay_does_not_wipe_untouched_top_level_sections(): void
+    {
+        $base = ProfileSchema::defaults();
+        $base['preferences']['minComp']['amount'] = '4000';
+
+        $profile = ProfileSchema::overlay($base, ['experience' => ['yearsExperience' => 3]]);
+
+        $this->assertSame('4000', $profile['preferences']['minComp']['amount']);
+        $this->assertSame(3, $profile['experience']['yearsExperience']);
+    }
 }

@@ -43,7 +43,7 @@ function initTagInputs() {
         const render = () => {
             chips.replaceChildren(
                 ...tags.flatMap((tag, index) => {
-                    const remove = element('button', 'cursor-pointer border-0 bg-transparent px-0.5 text-sm leading-none text-neutral-500', '×');
+                    const remove = element('button', 'cursor-pointer border-0 bg-transparent px-0.5 text-sm leading-none text-ink-faint hover:text-danger-text', '×');
                     remove.type = 'button';
                     remove.setAttribute('aria-label', `Remove ${tag}`);
                     remove.addEventListener('click', () => {
@@ -52,7 +52,7 @@ function initTagInputs() {
                         notify(wrap);
                     });
 
-                    const chip = element('span', 'inline-flex items-center gap-1 rounded-full bg-slate-100 py-0.5 pl-2.5 pr-1.5 text-[13px] dark:bg-neutral-800', tag);
+                    const chip = element('span', 'inline-flex items-center gap-1 rounded-full bg-surface py-0.5 pl-2.5 pr-1.5 text-[13px] text-ink', tag);
                     chip.append(remove);
 
                     const hidden = element('input');
@@ -145,6 +145,8 @@ function initRepeatableRows() {
     });
 }
 
+const EXCLAMATION_TRIANGLE_SVG = '<svg class="mt-0.5 size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" /></svg>';
+
 function renderMessages(id, heading, items) {
     const box = document.getElementById(id);
 
@@ -152,9 +154,16 @@ function renderMessages(id, heading, items) {
     box.classList.toggle('hidden', items.length === 0);
 
     if (items.length > 0) {
+        const icon = element('span');
+        icon.innerHTML = EXCLAMATION_TRIANGLE_SVG;
+
         const list = element('ul', 'mt-1 list-disc pl-[18px]');
         list.append(...items.map((item) => element('li', '', item)));
-        box.append(element('strong', '', heading), list);
+
+        const body = element('div');
+        body.append(element('strong', '', heading), list);
+
+        box.append(icon.firstElementChild, body);
     }
 }
 
