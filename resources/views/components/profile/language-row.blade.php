@@ -19,7 +19,7 @@
     </div>
     @foreach ($errors->get("languages.$index.*") as $messages)
         @foreach ($messages as $message)
-            <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+            <p class="mt-1 text-xs text-danger-text">{{ $message }}</p>
         @endforeach
     @endforeach
 </div>

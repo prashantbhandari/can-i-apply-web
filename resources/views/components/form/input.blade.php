@@ -3,10 +3,10 @@
 @php($dotted = str_replace(['[', ']'], ['.', ''], $name))
 
 <div>
-    <label for="{{ $dotted }}" class="block font-semibold">
+    <label for="{{ $dotted }}" class="block text-sm font-semibold text-ink">
         {{ $label }}
         @if ($note)
-            <span class="text-xs font-normal text-neutral-500 dark:text-neutral-400">{{ $note }}</span>
+            <span class="text-xs font-normal text-ink-faint">{{ $note }}</span>
         @endif
     </label>
     <input
@@ -17,9 +17,9 @@
         {{ $attributes->class('form-control') }}
     >
     @if ($hint)
-        <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{{ $hint }}</p>
+        <p class="mt-1 text-xs text-ink-muted">{{ $hint }}</p>
     @endif
     @error($dotted)
-        <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+        <p class="mt-1 text-xs text-danger-text">{{ $message }}</p>
     @enderror
 </div>

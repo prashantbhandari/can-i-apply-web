@@ -18,35 +18,44 @@
     );
 
     $messages = [
-        ['id' => 'profile-errors', 'heading' => 'Still needed before analysis works:', 'items' => $validation['errors'], 'tone' => 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300'],
-        ['id' => 'profile-warnings', 'heading' => 'Worth filling in — these carry the most weight:', 'items' => $validation['warnings'], 'tone' => 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300'],
+        ['id' => 'profile-errors', 'heading' => 'Still needed before analysis works:', 'items' => $validation['errors'], 'tone' => 'border-danger-border bg-danger-soft text-danger-text', 'icon' => 'exclamation-triangle'],
+        ['id' => 'profile-warnings', 'heading' => 'Worth filling in — these carry the most weight:', 'items' => $validation['warnings'], 'tone' => 'border-warning-border bg-warning-soft text-warning-text', 'icon' => 'exclamation-triangle'],
     ];
 
     $saved = session('profile_saved');
 @endphp
 
 <x-layouts.app title="Profile">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold tracking-tight text-ink">Your profile</h1>
+        <p class="mt-1 text-sm text-ink-muted">This decides every verdict — the more complete it is, the sharper the analysis.</p>
+    </div>
+
     <form method="POST" action="{{ route('profile.update') }}" data-profile-form class="max-w-[780px] pb-24 text-sm">
         @csrf
         @method('PUT')
 
-        <section class="rounded-[10px] border border-neutral-300 bg-white px-[18px] pb-4 pt-[18px] dark:border-neutral-700 dark:bg-neutral-900">
-            <h1 class="mb-3.5 text-base font-semibold">Your profile</h1>
-
-            <span class="block font-semibold">Completeness <span id="completeness-pct">{{ $completeness }}%</span></span>
-            <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-neutral-800">
-                <i id="completeness-bar" class="block h-full bg-blue-600 transition-[width] duration-200" style="width: {{ $completeness }}%"></i>
+        <section class="card px-[18px] pb-4 pt-[18px]">
+            <div class="flex items-center justify-between gap-4">
+                <span class="text-sm font-semibold text-ink">Completeness</span>
+                <span id="completeness-pct" class="text-sm font-semibold text-primary">{{ $completeness }}%</span>
+            </div>
+            <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-2">
+                <i id="completeness-bar" class="block h-full bg-primary transition-[width] duration-200" style="width: {{ $completeness }}%"></i>
             </div>
 
             @foreach ($messages as $message)
-                <div id="{{ $message['id'] }}" @class(['my-2.5 rounded-lg border px-3 py-2.5 text-[13px]', $message['tone'], 'hidden' => $message['items'] === []])>
+                <div id="{{ $message['id'] }}" @class(['my-2.5 flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-[13px]', $message['tone'], 'hidden' => $message['items'] === []])>
                     @if ($message['items'] !== [])
-                        <strong>{{ $message['heading'] }}</strong>
-                        <ul class="mt-1 list-disc pl-[18px]">
-                            @foreach ($message['items'] as $item)
-                                <li>{{ $item }}</li>
-                            @endforeach
-                        </ul>
+                        <x-icon :name="$message['icon']" class="mt-0.5 size-4 shrink-0" />
+                        <div>
+                            <strong>{{ $message['heading'] }}</strong>
+                            <ul class="mt-1 list-disc pl-[18px]">
+                                @foreach ($message['items'] as $item)
+                                    <li>{{ $item }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
                     @endif
                 </div>
             @endforeach
@@ -82,9 +91,9 @@
                 <x-form.tag-input name="location[citizenships]" label="Citizenships" :value="$location['citizenships']" placeholder="e.g. Nepal — press Enter" />
 
                 <div>
-                    <span class="block font-semibold">
+                    <span class="block text-sm font-semibold text-ink">
                         How could you legally do this job?
-                        <span class="text-xs font-normal text-neutral-500 dark:text-neutral-400">required — tick every route that would work</span>
+                        <span class="text-xs font-normal text-ink-faint">required — tick every route that would work</span>
                     </span>
                     <fieldset class="mt-2 flex flex-col items-start gap-2">
                         <x-form.check name="location[workAuth][remoteAnywhere]" label="Fully remote, hired from anywhere" :checked="$workAuth['remoteAnywhere']" />
@@ -107,7 +116,7 @@
             </x-profile.section>
 
             <x-profile.section title="Languages" :open="$hasErrorsIn('languages')">
-                <p class="text-xs text-neutral-500 dark:text-neutral-400">Lets the analyser tell "fluent German required" from "German is a plus".</p>
+                <p class="text-xs text-ink-muted">Lets the analyser tell "fluent German required" from "German is a plus".</p>
                 <div data-repeat="languages" data-next-index="{{ count($languageRows) }}">
                     @foreach ($languageRows as $index => $row)
                         <x-profile.language-row :index="$index" :row="$row" :proficiencies="$enums['proficiency']" />
@@ -121,19 +130,19 @@
 
             <x-profile.section title="Job preferences" :open="$hasErrorsIn('preferences')">
                 <x-form.checks name="preferences[employmentTypes]" label="Employment types accepted" note="required" :options="$enums['employmentTypes']" :selected="$preferences['employmentTypes']" />
-                <div class="text-[13px] text-neutral-500 dark:text-neutral-400">
+                <div class="text-[13px] text-ink-muted">
                     <x-form.check name="preferences[employmentTypesHard]" label="This is a hard requirement" :checked="$preferences['employmentTypesHard']" />
                 </div>
 
                 <x-form.checks name="preferences[workArrangement]" label="Work arrangement" note="required" :options="$enums['workArrangement']" :selected="$preferences['workArrangement']" />
-                <div class="text-[13px] text-neutral-500 dark:text-neutral-400">
+                <div class="text-[13px] text-ink-muted">
                     <x-form.check name="preferences[workArrangementHard]" label="This is a hard requirement" :checked="$preferences['workArrangementHard']" />
                 </div>
 
                 <x-form.select name="preferences[remoteScope]" label="Remote scope" :options="$enums['remoteScope']" :value="$preferences['remoteScope']" />
 
                 <div>
-                    <label for="preferences-minComp-amount" class="block font-semibold">Minimum compensation</label>
+                    <label for="preferences-minComp-amount" class="block text-sm font-semibold text-ink">Minimum compensation</label>
                     <div class="mt-1 flex gap-2.5">
                         <input
                             id="preferences-minComp-amount"
@@ -158,18 +167,18 @@
                     </div>
                     @foreach ($errors->get('preferences.minComp.*') as $fieldMessages)
                         @foreach ($fieldMessages as $message)
-                            <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+                            <p class="mt-1 text-xs text-danger-text">{{ $message }}</p>
                         @endforeach
                     @endforeach
                 </div>
-                <div class="text-[13px] text-neutral-500 dark:text-neutral-400">
+                <div class="text-[13px] text-ink-muted">
                     <x-form.check name="preferences[minCompHard]" label="This is a hard requirement" :checked="$preferences['minCompHard']" />
                 </div>
 
                 <x-form.checks name="preferences[companySize]" label="Company size preference" :options="$enums['companySize']" :selected="$preferences['companySize']" />
 
                 <x-form.tag-input name="preferences[industriesToAvoid]" label="Industries to avoid" :value="$preferences['industriesToAvoid']" placeholder="e.g. gambling, defence, crypto — press Enter" />
-                <div class="text-[13px] text-neutral-500 dark:text-neutral-400">
+                <div class="text-[13px] text-ink-muted">
                     <x-form.check name="preferences[industriesToAvoidHard]" label="This is a hard requirement" :checked="$preferences['industriesToAvoidHard']" />
                 </div>
 
@@ -177,7 +186,7 @@
             </x-profile.section>
 
             <x-profile.section title="Custom dealbreakers" :open="$hasErrorsIn('customDealbreakers')">
-                <p class="text-xs text-neutral-500 dark:text-neutral-400">Free-text rules the form doesn't anticipate. Mark "hard" to make it block the verdict; leave it off to have it surface as a concern only.</p>
+                <p class="text-xs text-ink-muted">Free-text rules the form doesn't anticipate. Mark "hard" to make it block the verdict; leave it off to have it surface as a concern only.</p>
                 <div data-repeat="customDealbreakers" data-next-index="{{ count($dealbreakerRows) }}">
                     @foreach ($dealbreakerRows as $index => $row)
                         <x-profile.dealbreaker-row :index="$index" :row="$row" />
@@ -190,25 +199,25 @@
             </x-profile.section>
 
             <x-profile.section title="Additional notes" :open="$hasErrorsIn('additionalNotes')">
-                <p class="text-xs text-neutral-500 dark:text-neutral-400">The escape hatch — anything the structured fields can't express.</p>
+                <p class="text-xs text-ink-muted">The escape hatch — anything the structured fields can't express.</p>
                 <textarea name="additionalNotes" aria-label="Additional notes" class="form-control min-h-[84px] resize-y">{{ old('additionalNotes', $profile['additionalNotes']) }}</textarea>
                 @error('additionalNotes')
-                    <p class="text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+                    <p class="text-xs text-danger-text">{{ $message }}</p>
                 @enderror
             </x-profile.section>
         </section>
 
-        <div class="fixed inset-x-0 bottom-0 border-t border-neutral-300 bg-white py-3 dark:border-neutral-700 dark:bg-neutral-900">
-            <div class="mx-auto flex max-w-4xl items-center gap-3.5 px-4">
-                <button type="submit" class="cursor-pointer rounded-[7px] border border-blue-600 bg-blue-600 px-3.5 py-2 font-semibold text-white hover:brightness-95">Save</button>
+        <div class="fixed inset-x-0 bottom-0 border-t border-border-subtle bg-surface/95 py-3 backdrop-blur">
+            <div class="mx-auto flex max-w-5xl items-center gap-3.5 px-4 sm:px-6">
+                <button type="submit" class="btn-primary">Save</button>
                 <span
                     id="status"
                     role="status"
                     aria-live="polite"
                     @class([
-                        'text-[13px]',
-                        'text-green-700 dark:text-green-400' => $saved && $saved['ok'],
-                        'text-red-700 dark:text-red-400' => $saved && ! $saved['ok'],
+                        'text-[13px] font-medium',
+                        'text-success-text' => $saved && $saved['ok'],
+                        'text-danger-text' => $saved && ! $saved['ok'],
                     ])
                 >{{ $saved['message'] ?? '' }}</span>
             </div>

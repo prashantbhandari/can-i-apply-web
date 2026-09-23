@@ -2,13 +2,13 @@
 
 @php
     $classes = match ($verdict) {
-        'apply' => 'bg-green-700 text-white',
-        'caution' => 'bg-amber-700 text-white',
-        'skip' => 'bg-red-700 text-white',
-        default => 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300',
+        'apply' => 'bg-success-soft text-success-text ring-1 ring-inset ring-success-border',
+        'caution' => 'bg-warning-soft text-warning-text ring-1 ring-inset ring-warning-border',
+        'skip' => 'bg-danger-soft text-danger-text ring-1 ring-inset ring-danger-border',
+        default => 'bg-surface-2 text-ink-muted ring-1 ring-inset ring-border',
     };
 @endphp
 
-<span class="w-20 shrink-0 rounded px-2 py-1 text-center text-xs font-bold uppercase {{ $classes }}">
+<span class="w-[72px] shrink-0 rounded-md px-2 py-1 text-center text-xs font-bold uppercase tracking-wide {{ $classes }}">
     {{ $verdict ?? 'failed' }}
 </span>

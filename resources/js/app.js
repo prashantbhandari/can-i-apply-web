@@ -11,6 +11,24 @@ document.querySelectorAll('form[data-loading-text]').forEach((form) => {
     });
 });
 
+// Mobile nav toggle: the panel is `hidden` (and always `sm:hidden`) by
+// default; an inline `display` wins over both, so it can't fight the
+// desktop breakpoint class when opened.
+document.querySelectorAll('[data-nav-toggle]').forEach((button) => {
+    const panel = document.getElementById(button.dataset.navToggle);
+    const iconOpen = button.querySelector('[data-nav-icon-open]');
+    const iconClose = button.querySelector('[data-nav-icon-close]');
+
+    button.addEventListener('click', () => {
+        const isOpen = panel.style.display === 'flex';
+
+        panel.style.display = isOpen ? '' : 'flex';
+        button.setAttribute('aria-expanded', String(!isOpen));
+        iconOpen?.classList.toggle('hidden', !isOpen);
+        iconClose?.classList.toggle('hidden', isOpen);
+    });
+});
+
 // Picking an OpenAI-compatible preset fills in its base URL.
 document.querySelectorAll('select[data-base-urls]').forEach((select) => {
     const urls = JSON.parse(select.dataset.baseUrls);

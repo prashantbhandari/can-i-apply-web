@@ -1,26 +1,35 @@
 <x-layouts.app title="History">
-    <div class="flex items-center justify-between">
-        <h1 class="text-2xl font-semibold">History</h1>
-        <a href="{{ route('analyses.create') }}" class="text-sm underline">New analysis</a>
+    <div class="flex items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-ink">History</h1>
+            <p class="mt-1 text-sm text-ink-muted">Every posting you've run through an analysis.</p>
+        </div>
+        <a href="{{ route('analyses.create') }}" class="btn-primary shrink-0">
+            <x-icon name="plus" class="size-4.5" />
+            New analysis
+        </a>
     </div>
 
     @forelse ($analyses as $analysis)
         @if ($loop->first)
-            <ul class="mt-6 divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white dark:divide-neutral-800 dark:border-neutral-800 dark:bg-neutral-900">
+            <ul class="mt-6 divide-y divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-surface">
         @endif
 
-        <li class="flex items-center gap-4 px-4 py-3">
+        <li class="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-2/40">
             <x-verdict-badge :verdict="$analysis->verdict" />
             <a href="{{ route('analyses.show', $analysis) }}" class="min-w-0 flex-1">
-                <span class="block truncate text-sm font-medium">{{ $analysis->display_title }}</span>
-                <span class="block text-xs text-neutral-500 dark:text-neutral-400">
+                <span class="block truncate text-sm font-medium text-ink">{{ $analysis->display_title }}</span>
+                <span class="block text-xs text-ink-faint">
                     {{ $analysis->created_at->diffForHumans() }} · {{ $analysis->model }}
                 </span>
             </a>
             <form method="POST" action="{{ route('analyses.destroy', $analysis) }}">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="text-xs text-neutral-500 hover:text-red-600 dark:text-neutral-400">Delete</button>
+                <button type="submit" class="btn-text-danger">
+                    <x-icon name="trash" class="size-4" />
+                    Delete
+                </button>
             </form>
         </li>
 
@@ -28,9 +37,15 @@
             </ul>
         @endif
     @empty
-        <p class="mt-6 text-sm text-neutral-600 dark:text-neutral-400">
-            Nothing here yet. <a href="{{ route('analyses.create') }}" class="underline">Analyze your first posting.</a>
-        </p>
+        <div class="mt-6 flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-6 py-16 text-center">
+            <span class="flex size-12 items-center justify-center rounded-full bg-surface-2 text-ink-muted">
+                <x-icon name="inbox" class="size-6" />
+            </span>
+            <p class="text-sm text-ink-muted">
+                Nothing here yet.
+                <a href="{{ route('analyses.create') }}" class="font-medium text-primary underline decoration-primary/40 underline-offset-2 hover:text-primary/80">Analyze your first posting.</a>
+            </p>
+        </div>
     @endforelse
 
     <div class="mt-6">{{ $analyses->links() }}</div>
