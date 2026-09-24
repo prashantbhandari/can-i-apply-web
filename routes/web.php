@@ -1,17 +1,30 @@
 <?php
 
 use App\Http\Controllers\AnalysisController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LlmSettingsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ResumeController;
+use App\Http\Controllers\TailoredResumeController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/analyses/create');
+Route::redirect('/', '/dashboard');
+Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 Route::resource('analyses', AnalysisController::class)
     ->only(['index', 'create', 'store', 'show', 'destroy']);
 Route::post('analyses/{analysis}/reanalyse', [AnalysisController::class, 'reanalyse'])
     ->name('analyses.reanalyse');
+
+Route::post('analyses/{analysis}/tailored-resume', [TailoredResumeController::class, 'store'])
+    ->name('analyses.tailored-resume.store');
+Route::get('analyses/{analysis}/tailored-resume', [TailoredResumeController::class, 'show'])
+    ->name('analyses.tailored-resume.show');
+Route::get('analyses/{analysis}/tailored-resume/download/{format}', [TailoredResumeController::class, 'download'])
+    ->whereIn('format', ['txt', 'docx', 'pdf'])
+    ->name('analyses.tailored-resume.download');
+Route::delete('analyses/{analysis}/tailored-resume', [TailoredResumeController::class, 'destroy'])
+    ->name('analyses.tailored-resume.destroy');
 
 Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
 Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');

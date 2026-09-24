@@ -169,12 +169,11 @@ function renderMessages(id, heading, items) {
 
 /**
  * Keep the completeness meter and the "still needed" boxes in step with the
- * form as it is edited, and fade the save confirmation after a few seconds.
+ * form as it is edited.
  */
 function initLiveSummary() {
     const bar = document.getElementById('completeness-bar');
     const percent = document.getElementById('completeness-pct');
-    const status = document.getElementById('status');
     const timezone = form.querySelector('[data-browser-timezone]');
     let timer = null;
 
@@ -202,10 +201,4 @@ function initLiveSummary() {
     }
 
     recompute();
-
-    if (status.textContent.trim() !== '') {
-        setTimeout(() => {
-            status.textContent = '';
-        }, 4000);
-    }
 }

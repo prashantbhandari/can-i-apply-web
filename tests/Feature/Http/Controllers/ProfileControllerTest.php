@@ -164,7 +164,7 @@ class ProfileControllerTest extends TestCase
     {
         $this->put(route('profile.update'), $this->formInput())
             ->assertRedirect(route('profile.edit'))
-            ->assertSessionHas('profile_saved', ['ok' => true, 'message' => 'Saved.']);
+            ->assertSessionHas('status', 'Saved.');
 
         $saved = Profile::sole()->mergedData();
         $this->assertSame(7, $saved['experience']['yearsExperience']);
@@ -195,7 +195,7 @@ class ProfileControllerTest extends TestCase
         $this->assertSame('India', Profile::sole()->mergedData()['location']['country']);
     }
 
-    public function test_the_save_result_is_shown_next_to_the_save_button(): void
+    public function test_the_save_result_is_shown_after_saving(): void
     {
         $this->followingRedirects()
             ->put(route('profile.update'), $this->formInput())
@@ -230,7 +230,7 @@ class ProfileControllerTest extends TestCase
         $this->put(route('profile.update'), ['experience' => ['yearsExperience' => '3']])
             ->assertRedirect(route('profile.edit'))
             ->assertSessionHasNoErrors()
-            ->assertSessionHas('profile_saved', ['ok' => false, 'message' => 'Saved — but 4 required field(s) still missing.']);
+            ->assertSessionHas('warning', 'Saved — but 4 required field(s) still missing.');
 
         $saved = Profile::sole()->mergedData();
         $this->assertSame(3, $saved['experience']['yearsExperience']);
