@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Analysis;
 use App\Services\JobAnalysis\Exceptions\LlmRequestFailed;
 use App\Services\JobAnalysis\Exceptions\MissingApiKey;
+use App\Services\Resume\Docx\TailoredResumeDocxBuilder;
 use App\Services\Resume\Exceptions\NoResumeUploaded;
+use App\Services\Resume\Pdf\TailoredResumePdfBuilder;
 use App\Services\Resume\ResumeTailor;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -40,16 +42,26 @@ class TailoredResumeController extends Controller
         return view('analyses.tailored-resume', ['analysis' => $analysis, 'tailoredResume' => $tailoredResume]);
     }
 
-    public function download(Analysis $analysis): Response
+    public function download(Analysis $analysis, string $format, TailoredResumeDocxBuilder $docx, TailoredResumePdfBuilder $pdf): RedirectResponse|Response
     {
         $tailoredResume = $analysis->tailoredResume;
         abort_if($tailoredResume === null, 404);
 
-        $filename = Str::slug($analysis->display_title ?: 'tailored-resume').'.txt';
+        if ($format !== 'txt' && $tailoredResume->sections === null) {
+            return redirect()->route('analyses.tailored-resume.show', $analysis)
+                ->with('warning', 'Regenerate this tailored resume to enable Word and PDF downloads.');
+        }
 
-        return response($tailoredResume->content, 200, [
-            'Content-Type' => 'text/plain',
-            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        $slug = Str::slug($analysis->display_title ?: 'tailored-resume');
+        [$body, $contentType] = match ($format) {
+            'txt' => [$tailoredResume->content, 'text/plain'],
+            'docx' => [$docx->build($tailoredResume->sections, $analysis->display_title), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+            'pdf' => [$pdf->build($tailoredResume->sections, $analysis->display_title), 'application/pdf'],
+        };
+
+        return response($body, 200, [
+            'Content-Type' => $contentType,
+            'Content-Disposition' => 'attachment; filename="'.$slug.'.'.$format.'"',
         ]);
     }
 

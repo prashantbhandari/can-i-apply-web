@@ -8,6 +8,7 @@ use App\Models\Resume;
 use App\Models\TailoredResume;
 use App\Services\JobAnalysis\Exceptions\LlmRequestFailed;
 use App\Services\JobAnalysis\Exceptions\MissingApiKey;
+use App\Services\JobAnalysis\ModelJsonParser;
 use App\Services\JobAnalysis\Providers\LlmProviderFactory;
 use App\Services\Resume\Exceptions\NoResumeUploaded;
 
@@ -25,6 +26,7 @@ class ResumeTailor
     public function __construct(
         private LlmProviderFactory $providers,
         private TailorPromptBuilder $prompts,
+        private ModelJsonParser $parser,
     ) {}
 
     /**
@@ -45,18 +47,24 @@ class ResumeTailor
         }
 
         $prompt = $this->prompts->build($resume->extracted_text, $analysis->job_text);
-        $raw = $this->providers->make($settings->provider)->complete($prompt, $settings, json: false);
+        $raw = $this->providers->make($settings->provider)->complete($prompt, $settings);
 
-        $content = trim($raw);
-        if ($content === '') {
+        $trimmed = trim($raw);
+        if ($trimmed === '') {
             throw new LlmRequestFailed('The model returned an empty reply.');
         }
+
+        $parsed = $this->parser->parse($raw);
+        $sections = $parsed === null ? null : TailoredResumeSections::normalize($parsed);
 
         return TailoredResume::updateOrCreate(
             ['analysis_id' => $analysis->id],
             [
                 'resume_id' => $resume->id,
-                'content' => $content,
+                'content' => $sections === null ? $trimmed : TailoredResumeTextRenderer::render($sections),
+                'sections' => $sections,
+                'raw' => $trimmed,
+                'parse_error' => $sections === null ? 'The model did not return valid JSON.' : null,
                 'provider' => $settings->provider,
                 'model' => $settings->model,
             ],

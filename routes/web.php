@@ -20,7 +20,8 @@ Route::post('analyses/{analysis}/tailored-resume', [TailoredResumeController::cl
     ->name('analyses.tailored-resume.store');
 Route::get('analyses/{analysis}/tailored-resume', [TailoredResumeController::class, 'show'])
     ->name('analyses.tailored-resume.show');
-Route::get('analyses/{analysis}/tailored-resume/download', [TailoredResumeController::class, 'download'])
+Route::get('analyses/{analysis}/tailored-resume/download/{format}', [TailoredResumeController::class, 'download'])
+    ->whereIn('format', ['txt', 'docx', 'pdf'])
     ->name('analyses.tailored-resume.download');
 Route::delete('analyses/{analysis}/tailored-resume', [TailoredResumeController::class, 'destroy'])
     ->name('analyses.tailored-resume.destroy');

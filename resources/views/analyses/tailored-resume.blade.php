@@ -10,11 +10,21 @@
                 Generated {{ $tailoredResume->created_at->diffForHumans() }} · {{ $tailoredResume->model }}
             </p>
         </div>
-        <div class="flex shrink-0 items-center gap-2">
-            <a href="{{ route('analyses.tailored-resume.download', $analysis) }}" class="btn-secondary shrink-0">
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
+            <a href="{{ route('analyses.tailored-resume.download', [$analysis, 'txt']) }}" class="btn-secondary shrink-0">
                 <x-icon name="arrow-down-tray" class="size-4" />
                 Download .txt
             </a>
+            @if ($tailoredResume->sections !== null)
+                <a href="{{ route('analyses.tailored-resume.download', [$analysis, 'docx']) }}" class="btn-secondary shrink-0">
+                    <x-icon name="arrow-down-tray" class="size-4" />
+                    Download .docx
+                </a>
+                <a href="{{ route('analyses.tailored-resume.download', [$analysis, 'pdf']) }}" class="btn-secondary shrink-0">
+                    <x-icon name="arrow-down-tray" class="size-4" />
+                    Download .pdf
+                </a>
+            @endif
             <form method="POST" action="{{ route('analyses.tailored-resume.store', $analysis) }}" data-loading-text="Tailoring…" data-confirm="Regenerate this tailored resume? This replaces the current version and runs it through the LLM again.">
                 @csrf
                 <button type="submit" class="btn-secondary shrink-0">
@@ -24,6 +34,13 @@
             </form>
         </div>
     </div>
+
+    @if ($tailoredResume->sections === null)
+        <p class="mb-4 flex items-start gap-2.5 rounded-lg border border-warning-border bg-warning-soft px-4 py-3 text-sm text-warning-text">
+            <x-icon name="exclamation-triangle" class="mt-0.5 size-4.5 shrink-0" />
+            <span>Word and PDF downloads aren't available for this generation — regenerate to enable them.</span>
+        </p>
+    @endif
 
     <p class="mb-4 flex items-start gap-2.5 rounded-lg border border-info-border bg-info-soft px-4 py-3 text-sm text-info-text">
         <x-icon name="sparkles" class="mt-0.5 size-4.5 shrink-0" />

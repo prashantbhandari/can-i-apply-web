@@ -18,6 +18,26 @@ class TailoredResumeControllerTest extends TestCase
 
     private const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function structuredReply(array $overrides = []): array
+    {
+        return array_replace_recursive([
+            'contact' => ['name' => 'Jane Doe', 'title' => 'Senior PHP Developer', 'email' => null, 'phone' => null, 'location' => null, 'links' => []],
+            'summary' => 'Tailored summary emphasising Laravel.',
+            'experience' => [[
+                'title' => 'Backend Engineer', 'company' => 'Acme Co', 'location' => null,
+                'startDate' => '2019', 'endDate' => '2024', 'bullets' => ['Built REST APIs in Laravel.'],
+            ]],
+            'education' => [],
+            'skills' => [['category' => null, 'items' => ['PHP', 'Laravel']]],
+            'otherSections' => [],
+            'sectionOrder' => ['summary', 'experience', 'skills'],
+        ], $overrides);
+    }
+
     private function fakeAnthropic(string $reply, int $status = 200): void
     {
         Http::preventStrayRequests();
@@ -29,7 +49,7 @@ class TailoredResumeControllerTest extends TestCase
         $resume = Resume::factory()->create(['extracted_text' => 'Senior PHP Developer with 7 years of Laravel experience.']);
         LlmSetting::factory()->create();
         $analysis = Analysis::factory()->create();
-        $this->fakeAnthropic('Tailored Senior PHP Developer resume, emphasising Laravel.');
+        $this->fakeAnthropic(json_encode($this->structuredReply()));
 
         $response = $this->post(route('analyses.tailored-resume.store', $analysis));
 
@@ -38,7 +58,10 @@ class TailoredResumeControllerTest extends TestCase
         $tailored = TailoredResume::sole();
         $this->assertSame($analysis->id, $tailored->analysis_id);
         $this->assertSame($resume->id, $tailored->resume_id);
-        $this->assertSame('Tailored Senior PHP Developer resume, emphasising Laravel.', $tailored->content);
+        $this->assertStringContainsString('Tailored summary emphasising Laravel.', $tailored->content);
+        $this->assertStringContainsString('Backend Engineer — Acme Co', $tailored->content);
+        $this->assertSame('Jane Doe', $tailored->sections['contact']['name']);
+        $this->assertNull($tailored->parse_error);
         $this->assertSame('anthropic', $tailored->provider);
         $this->assertSame('claude-sonnet-5', $tailored->model);
     }
@@ -48,7 +71,7 @@ class TailoredResumeControllerTest extends TestCase
         Resume::factory()->create(['extracted_text' => 'UNIQUE-RESUME-MARKER seven years of experience']);
         LlmSetting::factory()->create();
         $analysis = Analysis::factory()->create(['job_text' => 'UNIQUE-JOB-MARKER we need a senior developer']);
-        $this->fakeAnthropic('Tailored resume text.');
+        $this->fakeAnthropic(json_encode($this->structuredReply()));
 
         $this->post(route('analyses.tailored-resume.store', $analysis));
 
@@ -59,17 +82,17 @@ class TailoredResumeControllerTest extends TestCase
         });
     }
 
-    public function test_does_not_ask_the_openai_compatible_provider_for_json_mode(): void
+    public function test_asks_the_openai_compatible_provider_for_json_mode(): void
     {
         Resume::factory()->create();
         LlmSetting::factory()->openAiCompatible()->create();
         $analysis = Analysis::factory()->create();
         Http::preventStrayRequests();
-        Http::fake(['api.openai.com/*' => Http::response(['choices' => [['message' => ['content' => 'Tailored resume text.']]]])]);
+        Http::fake(['api.openai.com/*' => Http::response(['choices' => [['message' => ['content' => json_encode($this->structuredReply())]]]])]);
 
         $this->post(route('analyses.tailored-resume.store', $analysis));
 
-        Http::assertSent(fn (Request $request): bool => ! isset($request['response_format']));
+        Http::assertSent(fn (Request $request): bool => $request['response_format'] === ['type' => 'json_object']);
     }
 
     public function test_regenerating_replaces_the_existing_tailored_resume(): void
@@ -79,14 +102,14 @@ class TailoredResumeControllerTest extends TestCase
         $analysis = Analysis::factory()->create();
         Http::preventStrayRequests();
         Http::fake([self::ANTHROPIC_URL => Http::sequence()
-            ->push(['content' => [['type' => 'text', 'text' => 'First version.']]])
-            ->push(['content' => [['type' => 'text', 'text' => 'Second, regenerated version.']]])]);
+            ->push(['content' => [['type' => 'text', 'text' => json_encode($this->structuredReply(['summary' => 'First version.']))]]])
+            ->push(['content' => [['type' => 'text', 'text' => json_encode($this->structuredReply(['summary' => 'Second, regenerated version.']))]]])]);
 
         $this->post(route('analyses.tailored-resume.store', $analysis));
         $this->post(route('analyses.tailored-resume.store', $analysis));
 
         $this->assertDatabaseCount('tailored_resumes', 1);
-        $this->assertSame('Second, regenerated version.', TailoredResume::sole()->content);
+        $this->assertStringContainsString('Second, regenerated version.', TailoredResume::sole()->content);
     }
 
     public function test_redirects_to_profile_when_no_resume_has_been_uploaded(): void
@@ -134,6 +157,22 @@ class TailoredResumeControllerTest extends TestCase
         $this->assertDatabaseCount('tailored_resumes', 0);
     }
 
+    public function test_a_reply_that_is_not_json_is_saved_with_a_fallback_plain_text_content(): void
+    {
+        Resume::factory()->create();
+        LlmSetting::factory()->create();
+        $analysis = Analysis::factory()->create();
+        $this->fakeAnthropic('Sorry, I cannot help with that.');
+
+        $this->post(route('analyses.tailored-resume.store', $analysis));
+
+        $tailored = TailoredResume::sole();
+        $this->assertNull($tailored->sections);
+        $this->assertSame('Sorry, I cannot help with that.', $tailored->content);
+        $this->assertSame('Sorry, I cannot help with that.', $tailored->raw);
+        $this->assertSame('The model did not return valid JSON.', $tailored->parse_error);
+    }
+
     public function test_show_returns_404_when_no_tailored_resume_exists_yet(): void
     {
         $analysis = Analysis::factory()->create();
@@ -151,12 +190,34 @@ class TailoredResumeControllerTest extends TestCase
             ->assertSee('UNIQUE-TAILORED-CONTENT');
     }
 
-    public function test_download_returns_the_content_as_a_text_attachment(): void
+    public function test_show_offers_word_and_pdf_downloads_when_structured_data_is_available(): void
+    {
+        $analysis = Analysis::factory()->create();
+        TailoredResume::factory()->for($analysis)->create();
+
+        $this->get(route('analyses.tailored-resume.show', $analysis))
+            ->assertOk()
+            ->assertSee('Download .docx')
+            ->assertSee('Download .pdf');
+    }
+
+    public function test_show_hides_word_and_pdf_downloads_when_the_reply_could_not_be_parsed(): void
+    {
+        $analysis = Analysis::factory()->create();
+        TailoredResume::factory()->unparsed()->for($analysis)->create();
+
+        $this->get(route('analyses.tailored-resume.show', $analysis))
+            ->assertOk()
+            ->assertDontSee('Download .docx')
+            ->assertDontSee('Download .pdf');
+    }
+
+    public function test_download_txt_returns_the_content_as_a_text_attachment(): void
     {
         $analysis = Analysis::factory()->create(['job_title' => 'Backend Engineer at Acme']);
         TailoredResume::factory()->for($analysis)->create(['content' => 'UNIQUE-TAILORED-CONTENT']);
 
-        $response = $this->get(route('analyses.tailored-resume.download', $analysis));
+        $response = $this->get(route('analyses.tailored-resume.download', [$analysis, 'txt']));
 
         $response->assertOk()
             ->assertHeader('Content-Type', 'text/plain; charset=utf-8')
@@ -164,11 +225,65 @@ class TailoredResumeControllerTest extends TestCase
             ->assertSeeText('UNIQUE-TAILORED-CONTENT');
     }
 
+    public function test_download_txt_still_works_when_the_reply_could_not_be_parsed(): void
+    {
+        $analysis = Analysis::factory()->create();
+        TailoredResume::factory()->unparsed()->for($analysis)->create();
+
+        $this->get(route('analyses.tailored-resume.download', [$analysis, 'txt']))->assertOk();
+    }
+
     public function test_download_returns_404_when_no_tailored_resume_exists_yet(): void
     {
         $analysis = Analysis::factory()->create();
 
-        $this->get(route('analyses.tailored-resume.download', $analysis))->assertNotFound();
+        $this->get(route('analyses.tailored-resume.download', [$analysis, 'txt']))->assertNotFound();
+    }
+
+    public function test_download_docx_returns_a_word_document(): void
+    {
+        $analysis = Analysis::factory()->create(['job_title' => 'Backend Engineer at Acme']);
+        TailoredResume::factory()->for($analysis)->create();
+
+        $response = $this->get(route('analyses.tailored-resume.download', [$analysis, 'docx']));
+
+        $response->assertOk()
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+            ->assertHeader('Content-Disposition', 'attachment; filename="backend-engineer-at-acme.docx"');
+        $this->assertStringStartsWith("PK\x03\x04", $response->getContent());
+    }
+
+    public function test_download_pdf_returns_a_pdf_document(): void
+    {
+        $analysis = Analysis::factory()->create(['job_title' => 'Backend Engineer at Acme']);
+        TailoredResume::factory()->for($analysis)->create();
+
+        $response = $this->get(route('analyses.tailored-resume.download', [$analysis, 'pdf']));
+
+        $response->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Content-Disposition', 'attachment; filename="backend-engineer-at-acme.pdf"');
+        $this->assertStringStartsWith('%PDF-', $response->getContent());
+    }
+
+    public function test_download_docx_redirects_with_a_warning_when_the_reply_could_not_be_parsed(): void
+    {
+        $analysis = Analysis::factory()->create();
+        TailoredResume::factory()->unparsed()->for($analysis)->create();
+
+        $this->get(route('analyses.tailored-resume.download', [$analysis, 'docx']))
+            ->assertRedirect(route('analyses.tailored-resume.show', $analysis))
+            ->assertSessionHas('warning', 'Regenerate this tailored resume to enable Word and PDF downloads.');
+    }
+
+    public function test_download_pdf_redirects_with_a_warning_when_the_reply_could_not_be_parsed(): void
+    {
+        $analysis = Analysis::factory()->create();
+        TailoredResume::factory()->unparsed()->for($analysis)->create();
+
+        $this->get(route('analyses.tailored-resume.download', [$analysis, 'pdf']))
+            ->assertRedirect(route('analyses.tailored-resume.show', $analysis))
+            ->assertSessionHas('warning', 'Regenerate this tailored resume to enable Word and PDF downloads.');
     }
 
     public function test_destroy_deletes_the_tailored_resume(): void

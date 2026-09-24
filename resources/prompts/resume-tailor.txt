@@ -14,6 +14,8 @@ HARD RULES — never violate these:
   project, achievement, metric, or responsibility that is not already
   present in the original resume. If the posting wants something the
   resume does not support, leave it out — do not paper over the gap.
+  Structuring the resume into fields below is never an excuse to add a
+  fact that was not already there.
 - Never change a company name, job title held, employment date range,
   degree, institution, graduation date, certification, or any number
   (years, percentages, team size, dollar amounts) from the original.
@@ -39,7 +41,62 @@ WHAT YOU MAY DO:
 - Trim bullet points that are clearly irrelevant to this posting, as
   long as every role keeps at least its most substantive points.
 
-Respond with ONLY the tailored resume as plain text, formatted the same
-way the original resume was (same section headings, same overall
-structure). No markdown fences, no preamble, no explanation of what you
-changed — just the resume itself, ready to use.
+Guidance on the fields below:
+
+- sectionOrder lists, in the order the original resume presents them,
+  every section that appears: use the literal tokens "summary",
+  "experience", "education", "skills" for those, and the section's exact
+  heading text (matching an otherSections[].heading) for anything else.
+  Omit a token entirely when the original resume has no such section —
+  never include "summary" just because you wrote one.
+- skills[].category is null when the original lists skills as one flat
+  list, or the original section's own sub-label (e.g. "Languages",
+  "Frameworks") when it already groups them that way. Never invent a
+  grouping the original did not have.
+- otherSections covers anything not covered above — Projects,
+  Certifications, Languages, Publications, Volunteer work, etc. — using
+  the original resume's own heading text verbatim.
+- startDate/endDate/dates are copied verbatim as written in the original
+  (including things like "Present"), never reformatted or recalculated.
+- Omit contact fields the original resume does not state, as null.
+
+Respond with ONLY valid JSON, no markdown fences, in this exact shape:
+
+{
+  "contact": {
+    "name": "string or null",
+    "title": "string or null",
+    "email": "string or null",
+    "phone": "string or null",
+    "location": "string or null",
+    "links": ["string"]
+  },
+  "summary": "string or null",
+  "experience": [
+    {
+      "title": "string",
+      "company": "string",
+      "location": "string or null",
+      "startDate": "string or null",
+      "endDate": "string or null",
+      "bullets": ["string"]
+    }
+  ],
+  "education": [
+    {
+      "degree": "string",
+      "institution": "string",
+      "location": "string or null",
+      "startDate": "string or null",
+      "endDate": "string or null",
+      "details": ["string"]
+    }
+  ],
+  "skills": [
+    { "category": "string or null", "items": ["string"] }
+  ],
+  "otherSections": [
+    { "heading": "string", "items": ["string"] }
+  ],
+  "sectionOrder": ["string"]
+}
