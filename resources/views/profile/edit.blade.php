@@ -21,17 +21,16 @@
         ['id' => 'profile-errors', 'heading' => 'Still needed before analysis works:', 'items' => $validation['errors'], 'tone' => 'border-danger-border bg-danger-soft text-danger-text', 'icon' => 'exclamation-triangle'],
         ['id' => 'profile-warnings', 'heading' => 'Worth filling in — these carry the most weight:', 'items' => $validation['warnings'], 'tone' => 'border-warning-border bg-warning-soft text-warning-text', 'icon' => 'exclamation-triangle'],
     ];
-
-    $saved = session('profile_saved');
 @endphp
 
 <x-layouts.app title="Profile">
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold tracking-tight text-ink">Your profile</h1>
-        <p class="mt-1 text-sm text-ink-muted">This decides every verdict — the more complete it is, the sharper the analysis.</p>
-    </div>
+    <div class="max-w-3xl">
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold tracking-tight text-ink">Your profile</h1>
+            <p class="mt-1 text-sm text-ink-muted">This decides every verdict — the more complete it is, the sharper the analysis.</p>
+        </div>
 
-    <section class="card mb-6 max-w-[780px] p-[18px] text-sm">
+        <section class="card mb-6 p-5 text-sm">
         <div class="flex items-center justify-between gap-3">
             <div>
                 <h2 class="text-sm font-semibold text-ink">Resume</h2>
@@ -121,11 +120,11 @@
         @enderror
     </section>
 
-    <form method="POST" action="{{ route('profile.update') }}" data-profile-form class="max-w-[780px] pb-24 text-sm">
+    <form method="POST" action="{{ route('profile.update') }}" data-profile-form class="text-sm">
         @csrf
         @method('PUT')
 
-        <section class="card px-[18px] pb-4 pt-[18px]">
+        <section class="card p-5">
             <div class="flex items-center justify-between gap-4">
                 <span class="text-sm font-semibold text-ink">Completeness</span>
                 <span id="completeness-pct" class="text-sm font-semibold text-primary">{{ $completeness }}%</span>
@@ -140,7 +139,7 @@
                         <x-icon :name="$message['icon']" class="mt-0.5 size-4 shrink-0" />
                         <div>
                             <strong>{{ $message['heading'] }}</strong>
-                            <ul class="mt-1 list-disc pl-[18px]">
+                            <ul class="mt-1 list-disc pl-5">
                                 @foreach ($message['items'] as $item)
                                     <li>{{ $item }}</li>
                                 @endforeach
@@ -297,20 +296,7 @@
             </x-profile.section>
         </section>
 
-        <div class="fixed inset-x-0 bottom-0 border-t border-border-subtle bg-surface/95 py-3 backdrop-blur">
-            <div class="mx-auto flex max-w-5xl items-center gap-3.5 px-4 sm:px-6">
-                <button type="submit" class="btn-primary">Save</button>
-                <span
-                    id="status"
-                    role="status"
-                    aria-live="polite"
-                    @class([
-                        'text-[13px] font-medium',
-                        'text-success-text' => $saved && $saved['ok'],
-                        'text-danger-text' => $saved && ! $saved['ok'],
-                    ])
-                >{{ $saved['message'] ?? '' }}</span>
-            </div>
-        </div>
-    </form>
+        <button type="submit" class="btn-primary mt-6">Save profile</button>
+        </form>
+    </div>
 </x-layouts.app>

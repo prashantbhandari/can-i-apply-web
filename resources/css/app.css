@@ -109,3 +109,29 @@
         @apply rounded-xl border border-border-subtle bg-surface;
     }
 }
+
+/* Collapsing the sidebar (sm and up only — below that it's a full-width
+   off-canvas drawer, where "collapsed" has no meaning) shrinks it to an
+   icon rail: labels hide and the toggle's chevron flips to point the other
+   way. Left unlayered (not inside @layer components) so it wins over the
+   plain w-64 utility on the element — a @layer components rule can't beat
+   a utility of equal specificity, since utilities are the later layer. */
+html.sidebar-collapsed [data-sidebar] {
+    @apply sm:w-[76px];
+}
+
+html.sidebar-collapsed [data-sidebar-label] {
+    @apply sm:hidden;
+}
+
+html.sidebar-collapsed [data-sidebar-link] {
+    @apply sm:justify-center;
+}
+
+html.sidebar-collapsed [data-sidebar-toggle] {
+    @apply sm:justify-center;
+}
+
+html.sidebar-collapsed [data-sidebar-collapse-icon] {
+    @apply sm:rotate-180;
+}

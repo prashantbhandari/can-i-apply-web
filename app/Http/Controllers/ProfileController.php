@@ -33,11 +33,8 @@ class ProfileController extends Controller
 
         $missing = count(ProfileSchema::validate($profile)['errors']);
 
-        return redirect()->route('profile.edit')->with('profile_saved', [
-            'ok' => $missing === 0,
-            'message' => $missing === 0
-                ? 'Saved.'
-                : "Saved — but {$missing} required field(s) still missing.",
-        ]);
+        return $missing === 0
+            ? redirect()->route('profile.edit')->with('status', 'Saved.')
+            : redirect()->route('profile.edit')->with('warning', "Saved — but {$missing} required field(s) still missing.");
     }
 }

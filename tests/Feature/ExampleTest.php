@@ -6,8 +6,8 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    public function test_the_root_url_redirects_to_the_analysis_form(): void
+    public function test_the_root_url_redirects_to_the_dashboard(): void
     {
-        $this->get('/')->assertRedirect(route('analyses.create'));
+        $this->get('/')->assertRedirect(route('dashboard'));
     }
 }

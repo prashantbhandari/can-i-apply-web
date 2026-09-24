@@ -1,13 +1,15 @@
 <?php
 
 use App\Http\Controllers\AnalysisController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LlmSettingsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ResumeController;
 use App\Http\Controllers\TailoredResumeController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/analyses/create');
+Route::redirect('/', '/dashboard');
+Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 Route::resource('analyses', AnalysisController::class)
     ->only(['index', 'create', 'store', 'show', 'destroy']);
