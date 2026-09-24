@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 /**
@@ -22,6 +23,11 @@ class Analysis extends Model
 {
     /** @use HasFactory<AnalysisFactory> */
     use HasFactory;
+
+    public function tailoredResume(): HasOne
+    {
+        return $this->hasOne(TailoredResume::class);
+    }
 
     /**
      * The given title, or the first line of the posting when none was given.

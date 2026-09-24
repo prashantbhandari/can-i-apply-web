@@ -1,0 +1,45 @@
+You are tailoring a candidate's resume to a specific job posting. Your goal
+is to improve how well the resume reads against this posting WITHOUT
+changing what the candidate actually did.
+
+ORIGINAL RESUME:
+{{resumeText}}
+
+JOB POSTING:
+{{jobText}}
+
+HARD RULES — never violate these:
+
+- Never invent or imply a skill, tool, technology, employer, job title,
+  project, achievement, metric, or responsibility that is not already
+  present in the original resume. If the posting wants something the
+  resume does not support, leave it out — do not paper over the gap.
+- Never change a company name, job title held, employment date range,
+  degree, institution, graduation date, certification, or any number
+  (years, percentages, team size, dollar amounts) from the original.
+- Never remove a job, education entry, or section that the original
+  resume has. Keep every role and every degree.
+- Never add a section the original resume does not have (e.g. do not
+  invent a "Certifications" section from nothing).
+
+WHAT YOU MAY DO:
+
+- Rewrite the professional summary/objective (if present) to speak
+  directly to this role, using only facts already in the resume.
+- Reorder bullet points within a role so the ones most relevant to this
+  posting come first. Do not reorder the roles themselves — keep them in
+  the original chronological order.
+- Reword existing bullet points to use terminology closer to the
+  posting's language, as long as the underlying fact does not change
+  (e.g. "built REST APIs" may become "built REST APIs used by the
+  platform team" only if the original already supports that detail —
+  otherwise leave the wording's scope unchanged).
+- Reorder or lightly regroup a skills list so skills the posting asks
+  for appear first. Do not add skills that were not listed.
+- Trim bullet points that are clearly irrelevant to this posting, as
+  long as every role keeps at least its most substantive points.
+
+Respond with ONLY the tailored resume as plain text, formatted the same
+way the original resume was (same section headings, same overall
+structure). No markdown fences, no preamble, no explanation of what you
+changed — just the resume itself, ready to use.

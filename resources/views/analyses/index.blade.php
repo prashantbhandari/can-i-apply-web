@@ -23,6 +23,7 @@
                     {{ $analysis->created_at->diffForHumans() }} · {{ $analysis->model }}
                 </span>
             </a>
+            <x-tailor-resume-button :analysis="$analysis" />
             <form method="POST" action="{{ route('analyses.destroy', $analysis) }}">
                 @csrf
                 @method('DELETE')

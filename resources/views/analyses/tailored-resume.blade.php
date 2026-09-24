@@ -1,0 +1,45 @@
+<x-layouts.app title="Tailored resume">
+    <div class="mb-6 flex items-start justify-between gap-4">
+        <div class="min-w-0">
+            <a href="{{ route('analyses.show', $analysis) }}" class="inline-flex items-center gap-1 text-xs font-medium text-ink-faint transition-colors hover:text-ink">
+                <x-icon name="chevron-down" class="size-3.5 rotate-90" />
+                Back to analysis
+            </a>
+            <h1 class="mt-1 truncate text-xl font-bold tracking-tight text-ink">Tailored resume — {{ $analysis->display_title }}</h1>
+            <p class="mt-1 text-xs text-ink-faint">
+                Generated {{ $tailoredResume->created_at->diffForHumans() }} · {{ $tailoredResume->model }}
+            </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+            <a href="{{ route('analyses.tailored-resume.download', $analysis) }}" class="btn-secondary shrink-0">
+                <x-icon name="arrow-down-tray" class="size-4" />
+                Download .txt
+            </a>
+            <form method="POST" action="{{ route('analyses.tailored-resume.store', $analysis) }}" data-loading-text="Tailoring…" data-confirm="Regenerate this tailored resume? This replaces the current version and runs it through the LLM again.">
+                @csrf
+                <button type="submit" class="btn-secondary shrink-0">
+                    <x-icon name="arrow-path" class="size-4" />
+                    Regenerate
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <p class="mb-4 flex items-start gap-2.5 rounded-lg border border-info-border bg-info-soft px-4 py-3 text-sm text-info-text">
+        <x-icon name="sparkles" class="mt-0.5 size-4.5 shrink-0" />
+        <span>Reworded and reordered to match this posting — your skills, experience, and education are unchanged. Review it before you send it anywhere.</span>
+    </p>
+
+    <div class="card p-4">
+        <textarea readonly rows="28" class="w-full resize-y rounded-lg border border-border bg-surface-2 px-3 py-2.5 font-mono text-xs leading-relaxed text-ink" onclick="this.select()">{{ $tailoredResume->content }}</textarea>
+    </div>
+
+    <form method="POST" action="{{ route('analyses.tailored-resume.destroy', $analysis) }}" class="mt-4">
+        @csrf
+        @method('DELETE')
+        <button type="submit" class="btn-text-danger">
+            <x-icon name="trash" class="size-4" />
+            Delete tailored resume
+        </button>
+    </form>
+</x-layouts.app>

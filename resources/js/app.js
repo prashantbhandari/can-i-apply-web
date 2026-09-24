@@ -1,3 +1,14 @@
+// A form marked data-confirm asks before submitting, and blocks the
+// data-loading-text handler below from running when the user backs out.
+document.querySelectorAll('form[data-confirm]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        if (! confirm(form.dataset.confirm)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    });
+});
+
 // Disable a form's submit button (or loading-label trigger) while it is
 // being processed. Analysis and resume parsing call an LLM and can take a
 // while, so this stops accidental double submissions.

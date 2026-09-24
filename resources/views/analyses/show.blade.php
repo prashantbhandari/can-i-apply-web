@@ -6,16 +6,26 @@
                 {{ $analysis->created_at->diffForHumans() }} · {{ $analysis->model }}
             </p>
         </div>
-        <form method="POST" action="{{ route('analyses.reanalyse', $analysis) }}" data-loading-text="Analysing…">
-            @csrf
-            <button type="submit" class="btn-secondary shrink-0">
-                <x-icon name="arrow-path" class="size-4" />
-                Re-analyse
-            </button>
-        </form>
+        <div class="flex shrink-0 items-center gap-2">
+            <x-tailor-resume-button :analysis="$analysis" :compact="false" />
+            <form method="POST" action="{{ route('analyses.reanalyse', $analysis) }}" data-loading-text="Analysing…" data-confirm="Re-analyse this posting? This runs it through the LLM again.">
+                @csrf
+                <button type="submit" class="btn-secondary shrink-0">
+                    <x-icon name="arrow-path" class="size-4" />
+                    Re-analyse
+                </button>
+            </form>
+        </div>
     </div>
 
     @error('analysis')
+        <div role="alert" class="mb-4 flex items-start gap-2.5 rounded-lg border border-danger-border bg-danger-soft px-4 py-3 text-sm text-danger-text">
+            <x-icon name="exclamation-triangle" class="mt-0.5 size-4.5 shrink-0" />
+            <span>{{ $message }}</span>
+        </div>
+    @enderror
+
+    @error('tailored_resume')
         <div role="alert" class="mb-4 flex items-start gap-2.5 rounded-lg border border-danger-border bg-danger-soft px-4 py-3 text-sm text-danger-text">
             <x-icon name="exclamation-triangle" class="mt-0.5 size-4.5 shrink-0" />
             <span>{{ $message }}</span>

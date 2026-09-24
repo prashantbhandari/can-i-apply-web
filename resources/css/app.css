@@ -88,6 +88,22 @@
         @apply inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-ink-faint transition-colors hover:text-danger-text;
     }
 
+    /* Quiet text-only action, neutral tone (row actions that aren't the primary CTA). */
+    .btn-text {
+        @apply inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-ink-faint transition-colors hover:text-ink;
+    }
+
+    /* Standout call-to-action — a strong ("apply") match's "Tailor resume", so
+       it draws the eye more than a routine action (page-header sizing). */
+    .btn-highlight {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-success px-4 py-2.5 text-sm font-semibold text-success-fg shadow-sm shadow-success/30 ring-1 ring-inset ring-success-border transition-colors hover:bg-success/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    /* Same as .btn-highlight, sized for a compact list row. */
+    .btn-highlight-sm {
+        @apply inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-success px-3 py-1.5 text-xs font-semibold text-success-fg shadow-sm shadow-success/30 ring-1 ring-inset ring-success-border transition-colors hover:bg-success/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
     /* A raised panel — the base for cards, sections and popovers. */
     .card {
         @apply rounded-xl border border-border-subtle bg-surface;

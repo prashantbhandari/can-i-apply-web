@@ -1,0 +1,213 @@
+<?php
+
+namespace Tests\Feature\Http\Controllers;
+
+use App\Models\Analysis;
+use App\Models\LlmSetting;
+use App\Models\Resume;
+use App\Models\TailoredResume;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class TailoredResumeControllerTest extends TestCase
+{
+    use LazilyRefreshDatabase;
+
+    private const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
+
+    private function fakeAnthropic(string $reply, int $status = 200): void
+    {
+        Http::preventStrayRequests();
+        Http::fake([self::ANTHROPIC_URL => Http::response(['content' => [['type' => 'text', 'text' => $reply]]], $status)]);
+    }
+
+    public function test_generates_a_tailored_resume_and_redirects_to_it(): void
+    {
+        $resume = Resume::factory()->create(['extracted_text' => 'Senior PHP Developer with 7 years of Laravel experience.']);
+        LlmSetting::factory()->create();
+        $analysis = Analysis::factory()->create();
+        $this->fakeAnthropic('Tailored Senior PHP Developer resume, emphasising Laravel.');
+
+        $response = $this->post(route('analyses.tailored-resume.store', $analysis));
+
+        $response->assertRedirect(route('analyses.tailored-resume.show', $analysis));
+
+        $tailored = TailoredResume::sole();
+        $this->assertSame($analysis->id, $tailored->analysis_id);
+        $this->assertSame($resume->id, $tailored->resume_id);
+        $this->assertSame('Tailored Senior PHP Developer resume, emphasising Laravel.', $tailored->content);
+        $this->assertSame('anthropic', $tailored->provider);
+        $this->assertSame('claude-sonnet-5', $tailored->model);
+    }
+
+    public function test_sends_the_resume_text_and_the_job_posting_to_the_llm(): void
+    {
+        Resume::factory()->create(['extracted_text' => 'UNIQUE-RESUME-MARKER seven years of experience']);
+        LlmSetting::factory()->create();
+        $analysis = Analysis::factory()->create(['job_text' => 'UNIQUE-JOB-MARKER we need a senior developer']);
+        $this->fakeAnthropic('Tailored resume text.');
+
+        $this->post(route('analyses.tailored-resume.store', $analysis));
+
+        Http::assertSent(function (Request $request): bool {
+            $prompt = $request['messages'][0]['content'];
+
+            return str_contains($prompt, 'UNIQUE-RESUME-MARKER') && str_contains($prompt, 'UNIQUE-JOB-MARKER');
+        });
+    }
+
+    public function test_does_not_ask_the_openai_compatible_provider_for_json_mode(): void
+    {
+        Resume::factory()->create();
+        LlmSetting::factory()->openAiCompatible()->create();
+        $analysis = Analysis::factory()->create();
+        Http::preventStrayRequests();
+        Http::fake(['api.openai.com/*' => Http::response(['choices' => [['message' => ['content' => 'Tailored resume text.']]]])]);
+
+        $this->post(route('analyses.tailored-resume.store', $analysis));
+
+        Http::assertSent(fn (Request $request): bool => ! isset($request['response_format']));
+    }
+
+    public function test_regenerating_replaces_the_existing_tailored_resume(): void
+    {
+        Resume::factory()->create();
+        LlmSetting::factory()->create();
+        $analysis = Analysis::factory()->create();
+        Http::preventStrayRequests();
+        Http::fake([self::ANTHROPIC_URL => Http::sequence()
+            ->push(['content' => [['type' => 'text', 'text' => 'First version.']]])
+            ->push(['content' => [['type' => 'text', 'text' => 'Second, regenerated version.']]])]);
+
+        $this->post(route('analyses.tailored-resume.store', $analysis));
+        $this->post(route('analyses.tailored-resume.store', $analysis));
+
+        $this->assertDatabaseCount('tailored_resumes', 1);
+        $this->assertSame('Second, regenerated version.', TailoredResume::sole()->content);
+    }
+
+    public function test_redirects_to_profile_when_no_resume_has_been_uploaded(): void
+    {
+        LlmSetting::factory()->create();
+        $analysis = Analysis::factory()->create();
+        Http::preventStrayRequests();
+
+        $this->post(route('analyses.tailored-resume.store', $analysis))
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHas('warning', 'Upload a resume before generating a tailored version.');
+
+        Http::assertNothingSent();
+        $this->assertDatabaseCount('tailored_resumes', 0);
+    }
+
+    public function test_redirects_to_settings_when_no_api_key_is_saved(): void
+    {
+        Resume::factory()->create();
+        LlmSetting::factory()->withoutKey()->create();
+        $analysis = Analysis::factory()->create();
+        Http::preventStrayRequests();
+
+        $this->post(route('analyses.tailored-resume.store', $analysis))
+            ->assertRedirect(route('settings.edit'))
+            ->assertSessionHas('warning', 'No API key set. Add one in Settings before analysing a posting.');
+
+        Http::assertNothingSent();
+        $this->assertDatabaseCount('tailored_resumes', 0);
+    }
+
+    public function test_provider_error_sends_the_user_back_to_the_analysis_with_nothing_saved(): void
+    {
+        Resume::factory()->create();
+        LlmSetting::factory()->create();
+        $analysis = Analysis::factory()->create();
+        Exceptions::fake();
+        Http::preventStrayRequests();
+        Http::fake([self::ANTHROPIC_URL => Http::response(['error' => ['message' => 'invalid x-api-key']], 401)]);
+
+        $this->post(route('analyses.tailored-resume.store', $analysis))
+            ->assertRedirect(route('analyses.show', $analysis))
+            ->assertSessionHasErrors('tailored_resume');
+
+        $this->assertDatabaseCount('tailored_resumes', 0);
+    }
+
+    public function test_show_returns_404_when_no_tailored_resume_exists_yet(): void
+    {
+        $analysis = Analysis::factory()->create();
+
+        $this->get(route('analyses.tailored-resume.show', $analysis))->assertNotFound();
+    }
+
+    public function test_show_displays_the_generated_content(): void
+    {
+        $analysis = Analysis::factory()->create();
+        TailoredResume::factory()->for($analysis)->create(['content' => 'UNIQUE-TAILORED-CONTENT']);
+
+        $this->get(route('analyses.tailored-resume.show', $analysis))
+            ->assertOk()
+            ->assertSee('UNIQUE-TAILORED-CONTENT');
+    }
+
+    public function test_download_returns_the_content_as_a_text_attachment(): void
+    {
+        $analysis = Analysis::factory()->create(['job_title' => 'Backend Engineer at Acme']);
+        TailoredResume::factory()->for($analysis)->create(['content' => 'UNIQUE-TAILORED-CONTENT']);
+
+        $response = $this->get(route('analyses.tailored-resume.download', $analysis));
+
+        $response->assertOk()
+            ->assertHeader('Content-Type', 'text/plain; charset=utf-8')
+            ->assertHeader('Content-Disposition', 'attachment; filename="backend-engineer-at-acme.txt"')
+            ->assertSeeText('UNIQUE-TAILORED-CONTENT');
+    }
+
+    public function test_download_returns_404_when_no_tailored_resume_exists_yet(): void
+    {
+        $analysis = Analysis::factory()->create();
+
+        $this->get(route('analyses.tailored-resume.download', $analysis))->assertNotFound();
+    }
+
+    public function test_destroy_deletes_the_tailored_resume(): void
+    {
+        $analysis = Analysis::factory()->create();
+        $tailored = TailoredResume::factory()->for($analysis)->create();
+
+        $this->delete(route('analyses.tailored-resume.destroy', $analysis))
+            ->assertRedirect(route('analyses.show', $analysis))
+            ->assertSessionHas('status', 'Tailored resume deleted.');
+
+        $this->assertModelMissing($tailored);
+    }
+
+    public function test_index_highlights_the_tailor_button_for_a_strong_apply_match(): void
+    {
+        Analysis::factory()->create(['job_title' => 'Strong match role', 'verdict' => 'apply']);
+
+        $this->get(route('analyses.index'))
+            ->assertOk()
+            ->assertSee('btn-highlight-sm', false);
+    }
+
+    public function test_index_does_not_highlight_the_tailor_button_for_a_weaker_match(): void
+    {
+        Analysis::factory()->skip()->create(['job_title' => 'Weak match role']);
+
+        $this->get(route('analyses.index'))
+            ->assertOk()
+            ->assertDontSee('btn-highlight-sm', false);
+    }
+
+    public function test_index_links_to_the_tailored_resume_once_it_exists(): void
+    {
+        $analysis = Analysis::factory()->create(['verdict' => 'apply']);
+        TailoredResume::factory()->for($analysis)->create();
+
+        $this->get(route('analyses.index'))
+            ->assertOk()
+            ->assertSee(route('analyses.tailored-resume.show', $analysis), false);
+    }
+}
