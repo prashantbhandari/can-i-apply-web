@@ -6,6 +6,7 @@ use App\Services\Resume\TailoredResumeHeading;
 use PhpOffice\PhpWord\Element\Section;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\Settings;
 
 /**
  * Renders normalised tailored-resume sections (see TailoredResumeSections)
@@ -26,6 +27,11 @@ class TailoredResumeDocxBuilder
      */
     public function build(array $sections, string $displayTitle): string
     {
+        // PhpWord defaults to writing raw, unescaped text; without this, any
+        // "&", "<", or ">" in resume content (job titles, skills, etc.)
+        // produces invalid XML that Word reports as a corrupt document.
+        Settings::setOutputEscapingEnabled(true);
+
         $phpWord = new PhpWord;
         $phpWord->getDocInfo()->setTitle($displayTitle);
         $phpWord->setDefaultFontName('Calibri');
