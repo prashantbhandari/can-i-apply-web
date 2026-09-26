@@ -19,7 +19,42 @@ class TailoredResumeSectionsTest extends TestCase
             'sectionOrder' => ['summary', 'experience', 'education', 'skills', 'Projects'],
         ];
 
-        $this->assertSame($reply, TailoredResumeSections::normalize($reply));
+        $this->assertSame([
+            'contact' => ['name' => 'Jane Doe', 'title' => 'Engineer', 'contactLine' => 'Remote · jane@example.com · github.com/jane'],
+            'summary' => 'A summary.',
+            'experience' => [['heading' => 'Engineer — Acme (2020 – Present)', 'bullets' => ['Did things.']]],
+            'education' => [['heading' => 'BSc — State U (2019)', 'details' => []]],
+            'skills' => [['category' => 'Languages', 'items' => ['PHP', 'JS']]],
+            'otherSections' => [['heading' => 'Projects', 'items' => ['Built a thing.']]],
+            'sectionOrder' => ['summary', 'experience', 'education', 'skills', 'Projects'],
+        ], TailoredResumeSections::normalize($reply));
+    }
+
+    public function test_composes_the_experience_and_education_heading_from_the_raw_fields(): void
+    {
+        $result = TailoredResumeSections::normalize([
+            'experience' => [['title' => 'Engineer', 'company' => 'Acme', 'location' => 'Remote', 'startDate' => '2020', 'endDate' => 'Present', 'bullets' => []]],
+            'education' => [['degree' => 'BSc', 'institution' => 'State U', 'location' => 'Remote', 'startDate' => '2015', 'endDate' => '2019', 'details' => []]],
+        ]);
+
+        $this->assertSame('Engineer — Acme (2020 – Present, Remote)', $result['experience'][0]['heading']);
+        $this->assertSame('BSc — State U (2015 – 2019, Remote)', $result['education'][0]['heading']);
+    }
+
+    public function test_contact_line_joins_location_email_phone_and_links(): void
+    {
+        $result = TailoredResumeSections::normalize([
+            'contact' => ['location' => 'Remote', 'email' => 'jane@example.com', 'phone' => '555-1234', 'links' => ['github.com/jane', 'jane.dev']],
+        ]);
+
+        $this->assertSame('Remote · jane@example.com · 555-1234 · github.com/jane · jane.dev', $result['contact']['contactLine']);
+    }
+
+    public function test_contact_line_is_null_when_nothing_to_join(): void
+    {
+        $result = TailoredResumeSections::normalize(['contact' => ['name' => 'Jane Doe']]);
+
+        $this->assertNull($result['contact']['contactLine']);
     }
 
     public function test_an_empty_reply_gets_a_default_ordering_of_no_sections(): void
@@ -52,7 +87,7 @@ class TailoredResumeSectionsTest extends TestCase
         ]);
 
         $this->assertCount(1, $result['experience']);
-        $this->assertSame('Engineer', $result['experience'][0]['title']);
+        $this->assertSame('Engineer', $result['experience'][0]['heading']);
     }
 
     public function test_education_rows_missing_both_degree_and_institution_are_dropped(): void

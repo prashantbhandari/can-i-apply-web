@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Analysis;
 use App\Models\Resume;
 use App\Models\TailoredResume;
+use App\Services\Resume\TailoredResumeSections;
 use App\Services\Resume\TailoredResumeTextRenderer;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -18,7 +19,7 @@ class TailoredResumeFactory extends Factory
      */
     public function definition(): array
     {
-        $sections = [
+        $raw = [
             'contact' => [
                 'name' => 'Jane Doe', 'title' => 'Senior PHP Developer', 'email' => null,
                 'phone' => null, 'location' => null, 'links' => [],
@@ -36,6 +37,8 @@ class TailoredResumeFactory extends Factory
             'otherSections' => [],
             'sectionOrder' => ['experience', 'education'],
         ];
+
+        $sections = TailoredResumeSections::normalize($raw);
 
         return [
             'analysis_id' => Analysis::factory(),

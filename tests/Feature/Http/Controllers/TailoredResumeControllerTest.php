@@ -10,7 +10,9 @@ use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
+use Smalot\PdfParser\Parser as PdfParser;
 use Tests\TestCase;
+use ZipArchive;
 
 class TailoredResumeControllerTest extends TestCase
 {
@@ -284,6 +286,119 @@ class TailoredResumeControllerTest extends TestCase
         $this->get(route('analyses.tailored-resume.download', [$analysis, 'pdf']))
             ->assertRedirect(route('analyses.tailored-resume.show', $analysis))
             ->assertSessionHas('warning', 'Regenerate this tailored resume to enable Word and PDF downloads.');
+    }
+
+    public function test_show_renders_an_editable_textarea(): void
+    {
+        $analysis = Analysis::factory()->create();
+        TailoredResume::factory()->for($analysis)->create();
+
+        $this->get(route('analyses.tailored-resume.show', $analysis))
+            ->assertOk()
+            ->assertDontSee('readonly', false)
+            ->assertSee('name="content"', false);
+    }
+
+    public function test_update_saves_edited_content_and_it_is_reflected_in_every_download_format(): void
+    {
+        $analysis = Analysis::factory()->create();
+        TailoredResume::factory()->for($analysis)->create();
+
+        $text = <<<'TEXT'
+            Jane Doe
+
+            SUMMARY
+            Unique edited marker for this test
+
+            EXPERIENCE
+            Backend Engineer — Acme Co (2019 – 2024)
+            - Built REST APIs in Laravel.
+            TEXT;
+
+        $response = $this->patch(route('analyses.tailored-resume.update', $analysis), ['content' => $text]);
+
+        $response->assertRedirect(route('analyses.tailored-resume.show', $analysis))
+            ->assertSessionHas('status', 'Tailored resume updated.');
+
+        $this->get(route('analyses.tailored-resume.download', [$analysis, 'txt']))
+            ->assertOk()
+            ->assertSeeText('Unique edited marker for this test');
+
+        $docx = $this->get(route('analyses.tailored-resume.download', [$analysis, 'docx']));
+        $path = tempnam(sys_get_temp_dir(), 'docx');
+        file_put_contents($path, $docx->getContent());
+        $zip = new ZipArchive;
+        $zip->open($path);
+        $documentXml = $zip->getFromName('word/document.xml');
+        $zip->close();
+        unlink($path);
+        $this->assertStringContainsString('Unique edited marker for this test', $documentXml);
+
+        $pdf = $this->get(route('analyses.tailored-resume.download', [$analysis, 'pdf']));
+        $pdfText = (new PdfParser)->parseContent($pdf->getContent())->getText();
+        $this->assertStringContainsString('Unique edited marker for this test', $pdfText);
+    }
+
+    public function test_update_on_an_unparsed_tailored_resume_produces_usable_sections(): void
+    {
+        $analysis = Analysis::factory()->create();
+        TailoredResume::factory()->unparsed()->for($analysis)->create();
+
+        $text = <<<'TEXT'
+            Jane Doe
+
+            SUMMARY
+            A hand-typed summary.
+            TEXT;
+
+        $this->patch(route('analyses.tailored-resume.update', $analysis), ['content' => $text]);
+
+        $tailored = TailoredResume::sole();
+        $this->assertNotNull($tailored->sections);
+        $this->assertNull($tailored->parse_error);
+
+        $this->get(route('analyses.tailored-resume.download', [$analysis, 'docx']))->assertOk();
+        $this->get(route('analyses.tailored-resume.download', [$analysis, 'pdf']))->assertOk();
+    }
+
+    public function test_update_with_unrecognizable_text_falls_back_to_plain_content_without_crashing(): void
+    {
+        $analysis = Analysis::factory()->create();
+        TailoredResume::factory()->for($analysis)->create();
+
+        // A lone, marker-shaped heading with nothing under it: valid,
+        // non-empty input that the parser still can't turn into anything
+        // usable (no contact info, no section content).
+        $text = 'RANDOM HEADING WITH NO BODY';
+
+        $response = $this->patch(route('analyses.tailored-resume.update', $analysis), ['content' => $text]);
+        $response->assertRedirect(route('analyses.tailored-resume.show', $analysis));
+
+        $tailored = TailoredResume::sole();
+        $this->assertNull($tailored->sections);
+        $this->assertSame($text, $tailored->content);
+        $this->assertNotNull($tailored->parse_error);
+
+        $this->get(route('analyses.tailored-resume.download', [$analysis, 'docx']))
+            ->assertRedirect(route('analyses.tailored-resume.show', $analysis))
+            ->assertSessionHas('warning', 'Regenerate this tailored resume to enable Word and PDF downloads.');
+    }
+
+    public function test_update_requires_non_empty_content(): void
+    {
+        $analysis = Analysis::factory()->create();
+        TailoredResume::factory()->for($analysis)->create();
+
+        $this->patch(route('analyses.tailored-resume.update', $analysis), ['content' => ''])
+            ->assertSessionHasErrors('content');
+    }
+
+    public function test_update_returns_404_when_no_tailored_resume_exists_yet(): void
+    {
+        $analysis = Analysis::factory()->create();
+
+        $this->patch(route('analyses.tailored-resume.update', $analysis), ['content' => 'Something'])
+            ->assertNotFound();
     }
 
     public function test_destroy_deletes_the_tailored_resume(): void

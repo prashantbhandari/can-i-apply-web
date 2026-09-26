@@ -47,9 +47,22 @@
         <span>Reworded and reordered to match this posting — your skills, experience, and education are unchanged. Review it before you send it anywhere.</span>
     </p>
 
-    <div class="card p-4">
-        <textarea readonly rows="28" class="w-full resize-y rounded-lg border border-border bg-surface-2 px-3 py-2.5 font-mono text-xs leading-relaxed text-ink" onclick="this.select()">{{ $tailoredResume->content }}</textarea>
-    </div>
+    <form method="POST" action="{{ route('analyses.tailored-resume.update', $analysis) }}" data-loading-text="Saving…">
+        @csrf
+        @method('PATCH')
+        <div class="card p-4">
+            <textarea name="content" rows="28" class="w-full resize-y rounded-lg border border-border bg-surface-2 px-3 py-2.5 font-mono text-xs leading-relaxed text-ink">{{ old('content', $tailoredResume->content) }}</textarea>
+            @error('content')
+                <p class="mt-2 text-xs text-danger-text">{{ $message }}</p>
+            @enderror
+        </div>
+        <div class="mt-3 flex justify-end">
+            <button type="submit" class="btn-primary">
+                <x-icon name="check-circle" class="size-4" />
+                Save changes
+            </button>
+        </div>
+    </form>
 
     <form method="POST" action="{{ route('analyses.tailored-resume.destroy', $analysis) }}" class="mt-4">
         @csrf

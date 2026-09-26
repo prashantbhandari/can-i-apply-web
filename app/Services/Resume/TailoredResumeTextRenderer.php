@@ -19,9 +19,6 @@ final class TailoredResumeTextRenderer
         $lines = [];
 
         $contact = $sections['contact'];
-        $contactLine = implode(' · ', array_filter([
-            $contact['location'], $contact['email'], $contact['phone'], ...$contact['links'],
-        ], fn (?string $value): bool => filled($value)));
 
         if (filled($contact['name'])) {
             $lines[] = $contact['name'];
@@ -29,8 +26,8 @@ final class TailoredResumeTextRenderer
         if (filled($contact['title'])) {
             $lines[] = $contact['title'];
         }
-        if ($contactLine !== '') {
-            $lines[] = $contactLine;
+        if (filled($contact['contactLine'])) {
+            $lines[] = $contact['contactLine'];
         }
         if ($lines !== []) {
             $lines[] = '';
@@ -77,7 +74,7 @@ final class TailoredResumeTextRenderer
                 $lines[] = '';
             }
 
-            $lines[] = TailoredResumeHeading::forRole($role['title'], $role['company'], $role['startDate'], $role['endDate'], $role['location']);
+            $lines[] = $role['heading'];
             foreach ($role['bullets'] as $bullet) {
                 $lines[] = "- {$bullet}";
             }
@@ -102,7 +99,7 @@ final class TailoredResumeTextRenderer
                 $lines[] = '';
             }
 
-            $lines[] = TailoredResumeHeading::forRole($entry['degree'], $entry['institution'], $entry['startDate'], $entry['endDate'], $entry['location']);
+            $lines[] = $entry['heading'];
             foreach ($entry['details'] as $detail) {
                 $lines[] = "- {$detail}";
             }
