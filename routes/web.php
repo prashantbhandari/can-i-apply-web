@@ -15,6 +15,8 @@ Route::resource('analyses', AnalysisController::class)
     ->only(['index', 'create', 'store', 'show', 'destroy']);
 Route::post('analyses/{analysis}/reanalyse', [AnalysisController::class, 'reanalyse'])
     ->name('analyses.reanalyse');
+Route::patch('analyses/{analysis}/title', [AnalysisController::class, 'updateTitle'])
+    ->name('analyses.title.update');
 
 Route::post('analyses/{analysis}/tailored-resume', [TailoredResumeController::class, 'store'])
     ->name('analyses.tailored-resume.store');

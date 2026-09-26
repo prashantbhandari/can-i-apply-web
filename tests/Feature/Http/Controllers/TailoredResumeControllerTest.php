@@ -199,8 +199,8 @@ class TailoredResumeControllerTest extends TestCase
 
         $this->get(route('analyses.tailored-resume.show', $analysis))
             ->assertOk()
-            ->assertSee('Download .docx')
-            ->assertSee('Download .pdf');
+            ->assertSee(route('analyses.tailored-resume.download', [$analysis, 'docx']), false)
+            ->assertSee(route('analyses.tailored-resume.download', [$analysis, 'pdf']), false);
     }
 
     public function test_show_hides_word_and_pdf_downloads_when_the_reply_could_not_be_parsed(): void
@@ -210,8 +210,8 @@ class TailoredResumeControllerTest extends TestCase
 
         $this->get(route('analyses.tailored-resume.show', $analysis))
             ->assertOk()
-            ->assertDontSee('Download .docx')
-            ->assertDontSee('Download .pdf');
+            ->assertDontSee(route('analyses.tailored-resume.download', [$analysis, 'docx']), false)
+            ->assertDontSee(route('analyses.tailored-resume.download', [$analysis, 'pdf']), false);
     }
 
     public function test_download_txt_returns_the_content_as_a_text_attachment(): void

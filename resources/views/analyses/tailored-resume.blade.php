@@ -11,20 +11,29 @@
             </p>
         </div>
         <div class="flex shrink-0 flex-wrap items-center gap-2">
-            <a href="{{ route('analyses.tailored-resume.download', [$analysis, 'txt']) }}" class="btn-secondary shrink-0">
-                <x-icon name="arrow-down-tray" class="size-4" />
-                Download .txt
-            </a>
-            @if ($tailoredResume->sections !== null)
-                <a href="{{ route('analyses.tailored-resume.download', [$analysis, 'docx']) }}" class="btn-secondary shrink-0">
+            <details class="group relative shrink-0" data-dropdown>
+                <summary class="btn-secondary cursor-pointer list-none">
                     <x-icon name="arrow-down-tray" class="size-4" />
-                    Download .docx
-                </a>
-                <a href="{{ route('analyses.tailored-resume.download', [$analysis, 'pdf']) }}" class="btn-secondary shrink-0">
-                    <x-icon name="arrow-down-tray" class="size-4" />
-                    Download .pdf
-                </a>
-            @endif
+                    Download
+                    <x-icon name="chevron-down" class="size-3.5 text-ink-muted transition-transform group-open:rotate-180" />
+                </summary>
+                <div class="absolute right-0 z-10 mt-2 w-40 divide-y divide-border-subtle overflow-hidden rounded-lg border border-border bg-surface shadow-lg">
+                    <a href="{{ route('analyses.tailored-resume.download', [$analysis, 'txt']) }}" class="flex items-center gap-2 px-3.5 py-2.5 text-sm text-ink transition-colors hover:bg-surface-2">
+                        <x-icon name="arrow-down-tray" class="size-4" />
+                        .txt
+                    </a>
+                    @if ($tailoredResume->sections !== null)
+                        <a href="{{ route('analyses.tailored-resume.download', [$analysis, 'docx']) }}" class="flex items-center gap-2 px-3.5 py-2.5 text-sm text-ink transition-colors hover:bg-surface-2">
+                            <x-icon name="arrow-down-tray" class="size-4" />
+                            .docx
+                        </a>
+                        <a href="{{ route('analyses.tailored-resume.download', [$analysis, 'pdf']) }}" class="flex items-center gap-2 px-3.5 py-2.5 text-sm text-ink transition-colors hover:bg-surface-2">
+                            <x-icon name="arrow-down-tray" class="size-4" />
+                            .pdf
+                        </a>
+                    @endif
+                </div>
+            </details>
             <form method="POST" action="{{ route('analyses.tailored-resume.store', $analysis) }}" data-loading-text="Tailoring…" data-confirm="Regenerate this tailored resume? This replaces the current version and runs it through the LLM again.">
                 @csrf
                 <button type="submit" class="btn-secondary shrink-0">

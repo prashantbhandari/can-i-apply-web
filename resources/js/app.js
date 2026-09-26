@@ -1,3 +1,27 @@
+// A <details data-dropdown> menu (e.g. the tailored-resume download button)
+// closes itself when a link inside it is clicked, when Escape is pressed, or
+// when the user clicks outside it — a plain <details> only opens/closes on
+// its own summary otherwise.
+document.querySelectorAll('details[data-dropdown]').forEach((menu) => {
+    menu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => menu.removeAttribute('open'));
+    });
+});
+
+document.addEventListener('click', (event) => {
+    document.querySelectorAll('details[data-dropdown][open]').forEach((menu) => {
+        if (! menu.contains(event.target)) {
+            menu.removeAttribute('open');
+        }
+    });
+});
+
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        document.querySelectorAll('details[data-dropdown][open]').forEach((menu) => menu.removeAttribute('open'));
+    }
+});
+
 // A form marked data-confirm asks before submitting, and blocks the
 // data-loading-text handler below from running when the user backs out.
 document.querySelectorAll('form[data-confirm]').forEach((form) => {
@@ -36,6 +60,45 @@ document.querySelectorAll('input[type="file"][data-auto-submit]').forEach((input
     input.addEventListener('change', () => {
         if (input.files && input.files.length > 0) {
             input.form?.requestSubmit();
+        }
+    });
+});
+
+// A wrapper marked data-title-editor toggles between a display block
+// (data-title-display, e.g. the page heading plus a pencil button) and an
+// edit form (data-title-edit-form, hidden by default) when its
+// data-title-edit-trigger button is clicked. Escape or the cancel button
+// reverts the input and switches back without submitting.
+document.querySelectorAll('[data-title-editor]').forEach((wrapper) => {
+    const display = wrapper.querySelector('[data-title-display]');
+    const form = wrapper.querySelector('[data-title-edit-form]');
+    const input = form?.querySelector('input[name="job_title"]');
+
+    if (! display || ! form || ! input) {
+        return;
+    }
+
+    const original = input.value;
+
+    const showForm = () => {
+        display.classList.add('hidden');
+        form.classList.remove('hidden');
+        input.focus();
+        input.select();
+    };
+
+    const showDisplay = () => {
+        input.value = original;
+        form.classList.add('hidden');
+        display.classList.remove('hidden');
+    };
+
+    wrapper.querySelector('[data-title-edit-trigger]')?.addEventListener('click', showForm);
+    wrapper.querySelector('[data-title-edit-cancel]')?.addEventListener('click', showDisplay);
+
+    input.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            showDisplay();
         }
     });
 });

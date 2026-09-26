@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\AnalyzeJobRequest;
+use App\Http\Requests\UpdateAnalysisTitleRequest;
 use App\Models\Analysis;
 use App\Services\JobAnalysis\Exceptions\IncompleteProfile;
 use App\Services\JobAnalysis\Exceptions\LlmRequestFailed;
@@ -45,6 +46,13 @@ class AnalysisController extends Controller
     public function reanalyse(Analysis $analysis, JobAnalyzer $analyzer): RedirectResponse
     {
         return $this->runAnalysis($analyzer, $analysis->job_text, $analysis->job_title);
+    }
+
+    public function updateTitle(Analysis $analysis, UpdateAnalysisTitleRequest $request): RedirectResponse
+    {
+        $analysis->update(['job_title' => $request->validated('job_title')]);
+
+        return back()->with('status', 'Title updated.');
     }
 
     public function destroy(Analysis $analysis): RedirectResponse
