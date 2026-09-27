@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * A resume rewritten to align with one specific job posting. Content, dates,
@@ -35,6 +36,11 @@ class TailoredResume extends Model
     public function resume(): BelongsTo
     {
         return $this->belongsTo(Resume::class);
+    }
+
+    public function atsScore(): HasOne
+    {
+        return $this->hasOne(AtsScore::class);
     }
 
     /**

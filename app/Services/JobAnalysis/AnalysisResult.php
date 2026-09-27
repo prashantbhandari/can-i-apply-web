@@ -18,6 +18,8 @@ final class AnalysisResult
      * @return array{
      *     verdict: string,
      *     headline: string,
+     *     role: string|null,
+     *     company: string|null,
      *     posting_status: string,
      *     dealbreakers: list<array{issue: string, category: string, severity: string, evidence: string, confidence: string}>,
      *     timezone_note: string|null,
@@ -31,6 +33,8 @@ final class AnalysisResult
         return [
             'verdict' => self::oneOf($raw['verdict'] ?? null, self::VERDICTS, 'caution'),
             'headline' => self::text($raw['headline'] ?? ''),
+            'role' => self::text($raw['role'] ?? '') ?: null,
+            'company' => self::text($raw['company'] ?? '') ?: null,
             'posting_status' => self::oneOf($raw['posting_status'] ?? null, ['active', 'evergreen', 'unclear'], 'unclear'),
             'dealbreakers' => self::rows($raw['dealbreakers'] ?? [], fn (array $row): array => [
                 'issue' => self::text($row['issue'] ?? ''),

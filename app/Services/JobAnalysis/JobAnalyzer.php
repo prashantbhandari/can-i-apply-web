@@ -9,6 +9,7 @@ use App\Services\JobAnalysis\Exceptions\IncompleteProfile;
 use App\Services\JobAnalysis\Exceptions\LlmRequestFailed;
 use App\Services\JobAnalysis\Exceptions\MissingApiKey;
 use App\Services\JobAnalysis\Providers\LlmProviderFactory;
+use Illuminate\Support\Str;
 
 /**
  * Analyses a pasted job description against the candidate profile.
@@ -50,7 +51,7 @@ class JobAnalyzer
         $result = $parsed === null ? null : AnalysisResult::normalize($parsed);
 
         return Analysis::create([
-            'job_title' => $jobTitle,
+            'job_title' => $this->deriveTitle($jobTitle, $result),
             'job_text' => $jobText,
             'verdict' => $result['verdict'] ?? null,
             'result' => $result,
@@ -60,5 +61,31 @@ class JobAnalyzer
             'model' => $settings->model,
             'profile_fingerprint' => sha1((string) json_encode($profile)),
         ]);
+    }
+
+    /**
+     * The title to persist: the caller-supplied title if any, otherwise a
+     * title derived from the model's extracted role/company, otherwise null
+     * (Analysis::displayTitle()'s first-line-of-posting fallback applies).
+     *
+     * @param  array<string, mixed>|null  $result
+     */
+    private function deriveTitle(?string $jobTitle, ?array $result): ?string
+    {
+        if (filled($jobTitle) || $result === null) {
+            return $jobTitle;
+        }
+
+        $role = $result['role'] ?? null;
+        $company = $result['company'] ?? null;
+
+        $derived = match (true) {
+            filled($role) && filled($company) => "{$role} at {$company}",
+            filled($role) => $role,
+            filled($company) => $company,
+            default => null,
+        };
+
+        return $derived === null ? $jobTitle : Str::limit($derived, 200, '');
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AnalysisController;
+use App\Http\Controllers\AtsScoreController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LlmSettingsController;
 use App\Http\Controllers\ProfileController;
@@ -29,6 +30,11 @@ Route::get('analyses/{analysis}/tailored-resume/download/{format}', [TailoredRes
     ->name('analyses.tailored-resume.download');
 Route::delete('analyses/{analysis}/tailored-resume', [TailoredResumeController::class, 'destroy'])
     ->name('analyses.tailored-resume.destroy');
+
+Route::post('analyses/{analysis}/tailored-resume/ats-score', [AtsScoreController::class, 'store'])
+    ->name('analyses.tailored-resume.ats-score.store');
+Route::delete('analyses/{analysis}/tailored-resume/ats-score', [AtsScoreController::class, 'destroy'])
+    ->name('analyses.tailored-resume.ats-score.destroy');
 
 Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
 Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');

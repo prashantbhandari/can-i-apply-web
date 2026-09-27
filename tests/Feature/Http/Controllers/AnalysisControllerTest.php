@@ -27,6 +27,8 @@ class AnalysisControllerTest extends TestCase
         return [
             'verdict' => 'skip',
             'headline' => 'On-site in Brisbane; you have no route there.',
+            'role' => null,
+            'company' => null,
             'posting_status' => 'active',
             'dealbreakers' => [[
                 'issue' => 'Requires Brisbane location',
@@ -84,6 +86,74 @@ class AnalysisControllerTest extends TestCase
         $this->assertSame('anthropic', $analysis->provider);
         $this->assertSame('claude-sonnet-5', $analysis->model);
         $this->assertNull($analysis->parse_error);
+    }
+
+    public function test_blank_title_is_derived_from_role_and_company(): void
+    {
+        $this->readyToAnalyse();
+        $this->fakeAnthropic($this->modelReply(['role' => 'Backend Engineer', 'company' => 'Acme Co']));
+
+        $this->post(route('analyses.store'), ['job_text' => $this->jobText()]);
+
+        $this->assertSame('Backend Engineer at Acme Co', Analysis::sole()->job_title);
+    }
+
+    public function test_blank_title_is_derived_from_role_alone(): void
+    {
+        $this->readyToAnalyse();
+        $this->fakeAnthropic($this->modelReply(['role' => 'Backend Engineer', 'company' => null]));
+
+        $this->post(route('analyses.store'), ['job_text' => $this->jobText()]);
+
+        $this->assertSame('Backend Engineer', Analysis::sole()->job_title);
+    }
+
+    public function test_blank_title_is_derived_from_company_alone(): void
+    {
+        $this->readyToAnalyse();
+        $this->fakeAnthropic($this->modelReply(['role' => null, 'company' => 'Acme Co']));
+
+        $this->post(route('analyses.store'), ['job_text' => $this->jobText()]);
+
+        $this->assertSame('Acme Co', Analysis::sole()->job_title);
+    }
+
+    public function test_blank_title_stays_null_when_role_and_company_are_both_missing(): void
+    {
+        $this->readyToAnalyse();
+        $this->fakeAnthropic($this->modelReply(['role' => null, 'company' => null]));
+
+        $jobText = "Staff Engineer at Globex\n".str_repeat('We build things. ', 20);
+        $this->post(route('analyses.store'), ['job_text' => $jobText]);
+
+        $analysis = Analysis::sole();
+        $this->assertNull($analysis->job_title);
+        $this->assertSame('Staff Engineer at Globex', $analysis->display_title);
+    }
+
+    public function test_a_submitted_title_is_never_overwritten_by_extracted_role_and_company(): void
+    {
+        $this->readyToAnalyse();
+        $this->fakeAnthropic($this->modelReply(['role' => 'Backend Engineer', 'company' => 'Acme Co']));
+
+        $this->post(route('analyses.store'), [
+            'job_title' => 'My Own Title',
+            'job_text' => $this->jobText(),
+        ]);
+
+        $this->assertSame('My Own Title', Analysis::sole()->job_title);
+    }
+
+    public function test_reanalyse_derives_a_title_when_the_original_had_none(): void
+    {
+        $this->readyToAnalyse();
+        $original = Analysis::factory()->unparsed()->create(['job_title' => null, 'job_text' => $this->jobText('RERUN-ME')]);
+        $this->fakeAnthropic($this->modelReply(['role' => 'Backend Engineer', 'company' => 'Acme Co']));
+
+        $this->post(route('analyses.reanalyse', $original));
+
+        $fresh = Analysis::query()->latest('id')->first();
+        $this->assertSame('Backend Engineer at Acme Co', $fresh->job_title);
     }
 
     public function test_sends_the_profile_and_the_posting_to_anthropic(): void

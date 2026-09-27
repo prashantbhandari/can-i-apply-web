@@ -192,11 +192,18 @@ false "apply" on a sponsorship-blocked role wastes hours. A false
 "skip" on a salary the candidate would have negotiated costs a real
 opportunity.
 
+Also extract, if stated in the posting, the job title/position ("role")
+and the hiring company's name ("company"). Return null for either you
+cannot identify (e.g. an anonymized listing, or a recruiter post with no
+employer named) — do not guess. Keep each under 100 characters.
+
 Respond with ONLY valid JSON, no markdown fences, in this exact shape:
 
 {
   "verdict": "apply" | "caution" | "skip",
   "headline": "one sentence, under 20 words, explaining the verdict",
+  "role": "job title/position as stated in the posting, under 100 characters, or null if not identifiable",
+  "company": "hiring company's name as stated in the posting, under 100 characters, or null if not identifiable",
   "posting_status": "active" | "evergreen" | "unclear",
   "dealbreakers": [
     {

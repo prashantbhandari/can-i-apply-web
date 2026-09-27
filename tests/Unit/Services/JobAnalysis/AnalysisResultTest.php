@@ -12,6 +12,8 @@ class AnalysisResultTest extends TestCase
         $reply = [
             'verdict' => 'skip',
             'headline' => 'On-site in Brisbane.',
+            'role' => 'Backend Engineer',
+            'company' => 'Acme Co',
             'posting_status' => 'evergreen',
             'dealbreakers' => [[
                 'issue' => 'Requires Brisbane location',
@@ -34,6 +36,8 @@ class AnalysisResultTest extends TestCase
         $this->assertSame([
             'verdict' => 'caution',
             'headline' => '',
+            'role' => null,
+            'company' => null,
             'posting_status' => 'unclear',
             'dealbreakers' => [],
             'timezone_note' => null,
@@ -78,5 +82,13 @@ class AnalysisResultTest extends TestCase
     public function test_a_blank_timezone_note_becomes_null(): void
     {
         $this->assertNull(AnalysisResult::normalize(['timezone_note' => '  '])['timezone_note']);
+    }
+
+    public function test_blank_role_and_company_become_null(): void
+    {
+        $result = AnalysisResult::normalize(['role' => '  ', 'company' => '']);
+
+        $this->assertNull($result['role']);
+        $this->assertNull($result['company']);
     }
 }
