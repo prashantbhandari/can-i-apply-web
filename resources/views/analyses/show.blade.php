@@ -1,7 +1,29 @@
 <x-layouts.app :title="$analysis->display_title">
     <div class="mb-6 flex items-start justify-between gap-4">
-        <div class="min-w-0">
-            <h1 class="truncate text-xl font-bold tracking-tight text-ink">{{ $analysis->display_title }}</h1>
+        <div class="min-w-0" data-title-editor>
+            <div @class(['flex items-center gap-1.5', 'hidden' => $errors->has('job_title')]) data-title-display>
+                <h1 class="truncate text-xl font-bold tracking-tight text-ink">{{ $analysis->display_title }}</h1>
+                <button type="button" data-title-edit-trigger class="shrink-0 rounded-md p-1 text-ink-faint transition-colors hover:bg-surface-2 hover:text-ink" aria-label="Edit title">
+                    <x-icon name="pencil" class="size-4" />
+                </button>
+            </div>
+            <form method="POST" action="{{ route('analyses.title.update', $analysis) }}" @class(['flex items-center gap-2', 'hidden' => ! $errors->has('job_title')]) data-title-edit-form>
+                @csrf
+                @method('PATCH')
+                <input
+                    type="text"
+                    name="job_title"
+                    value="{{ old('job_title', $analysis->display_title) }}"
+                    maxlength="200"
+                    aria-label="Analysis title"
+                    class="form-control mt-0 min-w-0 py-1.5 text-sm"
+                >
+                <button type="submit" class="btn-primary shrink-0 px-3 py-1.5 text-xs">Save</button>
+                <button type="button" data-title-edit-cancel class="btn-secondary shrink-0 px-3 py-1.5 text-xs">Cancel</button>
+            </form>
+            @error('job_title')
+                <p class="mt-1 text-xs text-danger-text">{{ $message }}</p>
+            @enderror
             <p class="mt-1 text-xs text-ink-faint">
                 {{ $analysis->created_at->diffForHumans() }} · {{ $analysis->model }}
             </p>

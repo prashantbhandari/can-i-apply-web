@@ -426,6 +426,63 @@ class AnalysisControllerTest extends TestCase
         $this->get(route('analyses.show', 999))->assertNotFound();
     }
 
+    public function test_updates_the_job_title(): void
+    {
+        $analysis = Analysis::factory()->create(['job_title' => 'Old title']);
+
+        $this->patch(route('analyses.title.update', $analysis), ['job_title' => 'New title'])
+            ->assertRedirect()
+            ->assertSessionHas('status', 'Title updated.');
+
+        $this->assertSame('New title', $analysis->fresh()->job_title);
+    }
+
+    public function test_clearing_the_title_falls_back_to_the_derived_title(): void
+    {
+        $analysis = Analysis::factory()->create(['job_title' => 'Old title', 'job_text' => "Backend Engineer\nMore detail."]);
+
+        $this->patch(route('analyses.title.update', $analysis), ['job_title' => '']);
+
+        $fresh = $analysis->fresh();
+        $this->assertNull($fresh->job_title);
+        $this->assertSame('Backend Engineer', $fresh->display_title);
+    }
+
+    public function test_update_title_rejects_a_title_over_200_characters(): void
+    {
+        $analysis = Analysis::factory()->create(['job_title' => 'Old title']);
+
+        $this->patch(route('analyses.title.update', $analysis), ['job_title' => str_repeat('a', 201)])
+            ->assertSessionHasErrors('job_title');
+
+        $this->assertSame('Old title', $analysis->fresh()->job_title);
+    }
+
+    public function test_show_page_renders_an_editable_title_with_an_edit_trigger(): void
+    {
+        $analysis = Analysis::factory()->create(['job_title' => 'A real title']);
+
+        $this->get(route('analyses.show', $analysis))
+            ->assertOk()
+            ->assertSee('data-title-edit-trigger', false)
+            ->assertSee('name="job_title"', false);
+    }
+
+    public function test_show_page_escapes_the_title_in_the_editable_input(): void
+    {
+        $analysis = Analysis::factory()->create(['job_title' => '"><script>alert("title")</script>']);
+
+        $this->get(route('analyses.show', $analysis))
+            ->assertOk()
+            ->assertDontSee('"><script>alert("title")</script>', false);
+    }
+
+    public function test_update_title_returns_404_for_an_unknown_analysis(): void
+    {
+        $this->patch(route('analyses.title.update', 999), ['job_title' => 'New title'])
+            ->assertNotFound();
+    }
+
     public function test_destroy_deletes_the_analysis(): void
     {
         $analysis = Analysis::factory()->create();

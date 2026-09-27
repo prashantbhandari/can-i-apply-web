@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateTailoredResumeRequest;
 use App\Models\Analysis;
 use App\Services\JobAnalysis\Exceptions\LlmRequestFailed;
 use App\Services\JobAnalysis\Exceptions\MissingApiKey;
@@ -9,6 +10,8 @@ use App\Services\Resume\Docx\TailoredResumeDocxBuilder;
 use App\Services\Resume\Exceptions\NoResumeUploaded;
 use App\Services\Resume\Pdf\TailoredResumePdfBuilder;
 use App\Services\Resume\ResumeTailor;
+use App\Services\Resume\TailoredResumeTextParser;
+use App\Services\Resume\TailoredResumeTextRenderer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
@@ -40,6 +43,24 @@ class TailoredResumeController extends Controller
         abort_if($tailoredResume === null, 404);
 
         return view('analyses.tailored-resume', ['analysis' => $analysis, 'tailoredResume' => $tailoredResume]);
+    }
+
+    public function update(Analysis $analysis, UpdateTailoredResumeRequest $request): RedirectResponse
+    {
+        $tailoredResume = $analysis->tailoredResume;
+        abort_if($tailoredResume === null, 404);
+
+        $text = $request->validated('content');
+        $sections = TailoredResumeTextParser::parse($text);
+
+        $tailoredResume->update([
+            'content' => $sections !== null ? TailoredResumeTextRenderer::render($sections) : $text,
+            'sections' => $sections,
+            'parse_error' => $sections === null ? 'Could not detect any resume sections in the edited text.' : null,
+        ]);
+
+        return redirect()->route('analyses.tailored-resume.show', $analysis)
+            ->with('status', 'Tailored resume updated.');
     }
 
     public function download(Analysis $analysis, string $format, TailoredResumeDocxBuilder $docx, TailoredResumePdfBuilder $pdf): RedirectResponse|Response

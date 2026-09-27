@@ -18,10 +18,10 @@ final class TailoredResumeSections
     /**
      * @param  array<string, mixed>  $raw
      * @return array{
-     *     contact: array{name: ?string, title: ?string, email: ?string, phone: ?string, location: ?string, links: list<string>},
+     *     contact: array{name: ?string, title: ?string, contactLine: ?string},
      *     summary: ?string,
-     *     experience: list<array{title: string, company: string, location: ?string, startDate: ?string, endDate: ?string, bullets: list<string>}>,
-     *     education: list<array{degree: string, institution: string, location: ?string, startDate: ?string, endDate: ?string, details: list<string>}>,
+     *     experience: list<array{heading: string, bullets: list<string>}>,
+     *     education: list<array{heading: string, details: list<string>}>,
      *     skills: list<array{category: ?string, items: list<string>}>,
      *     otherSections: list<array{heading: string, items: list<string>}>,
      *     sectionOrder: list<string>
@@ -35,10 +35,7 @@ final class TailoredResumeSections
             'contact' => [
                 'name' => self::nullableText($contact['name'] ?? null),
                 'title' => self::nullableText($contact['title'] ?? null),
-                'email' => self::nullableText($contact['email'] ?? null),
-                'phone' => self::nullableText($contact['phone'] ?? null),
-                'location' => self::nullableText($contact['location'] ?? null),
-                'links' => self::stringList($contact['links'] ?? []),
+                'contactLine' => self::contactLine($contact),
             ],
             'summary' => self::nullableText($raw['summary'] ?? null),
             'experience' => self::rows($raw['experience'] ?? [], function (array $row): ?array {
@@ -48,12 +45,16 @@ final class TailoredResumeSections
                     return null;
                 }
 
+                $heading = TailoredResumeHeading::forRole(
+                    $title,
+                    $company,
+                    self::nullableText($row['startDate'] ?? null),
+                    self::nullableText($row['endDate'] ?? null),
+                    self::nullableText($row['location'] ?? null),
+                );
+
                 return [
-                    'title' => $title,
-                    'company' => $company,
-                    'location' => self::nullableText($row['location'] ?? null),
-                    'startDate' => self::nullableText($row['startDate'] ?? null),
-                    'endDate' => self::nullableText($row['endDate'] ?? null),
+                    'heading' => $heading,
                     'bullets' => self::stringList($row['bullets'] ?? []),
                 ];
             }),
@@ -64,12 +65,16 @@ final class TailoredResumeSections
                     return null;
                 }
 
+                $heading = TailoredResumeHeading::forRole(
+                    $degree,
+                    $institution,
+                    self::nullableText($row['startDate'] ?? null),
+                    self::nullableText($row['endDate'] ?? null),
+                    self::nullableText($row['location'] ?? null),
+                );
+
                 return [
-                    'degree' => $degree,
-                    'institution' => $institution,
-                    'location' => self::nullableText($row['location'] ?? null),
-                    'startDate' => self::nullableText($row['startDate'] ?? null),
-                    'endDate' => self::nullableText($row['endDate'] ?? null),
+                    'heading' => $heading,
                     'details' => self::stringList($row['details'] ?? []),
                 ];
             }),
@@ -130,6 +135,21 @@ final class TailoredResumeSections
         }
 
         return array_values(array_filter(array_map($shape, array_filter($rows, 'is_array'))));
+    }
+
+    /**
+     * @param  array<string, mixed>  $contact
+     */
+    private static function contactLine(array $contact): ?string
+    {
+        $line = implode(' · ', array_filter([
+            self::nullableText($contact['location'] ?? null),
+            self::nullableText($contact['email'] ?? null),
+            self::nullableText($contact['phone'] ?? null),
+            ...self::stringList($contact['links'] ?? []),
+        ], fn (?string $value): bool => filled($value)));
+
+        return $line === '' ? null : $line;
     }
 
     /**

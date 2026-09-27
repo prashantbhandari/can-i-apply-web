@@ -15,11 +15,15 @@ Route::resource('analyses', AnalysisController::class)
     ->only(['index', 'create', 'store', 'show', 'destroy']);
 Route::post('analyses/{analysis}/reanalyse', [AnalysisController::class, 'reanalyse'])
     ->name('analyses.reanalyse');
+Route::patch('analyses/{analysis}/title', [AnalysisController::class, 'updateTitle'])
+    ->name('analyses.title.update');
 
 Route::post('analyses/{analysis}/tailored-resume', [TailoredResumeController::class, 'store'])
     ->name('analyses.tailored-resume.store');
 Route::get('analyses/{analysis}/tailored-resume', [TailoredResumeController::class, 'show'])
     ->name('analyses.tailored-resume.show');
+Route::patch('analyses/{analysis}/tailored-resume', [TailoredResumeController::class, 'update'])
+    ->name('analyses.tailored-resume.update');
 Route::get('analyses/{analysis}/tailored-resume/download/{format}', [TailoredResumeController::class, 'download'])
     ->whereIn('format', ['txt', 'docx', 'pdf'])
     ->name('analyses.tailored-resume.download');

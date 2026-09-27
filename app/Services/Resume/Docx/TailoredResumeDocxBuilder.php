@@ -2,10 +2,10 @@
 
 namespace App\Services\Resume\Docx;
 
-use App\Services\Resume\TailoredResumeHeading;
 use PhpOffice\PhpWord\Element\Section;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\Settings;
 
 /**
  * Renders normalised tailored-resume sections (see TailoredResumeSections)
@@ -19,26 +19,34 @@ use PhpOffice\PhpWord\PhpWord;
  */
 class TailoredResumeDocxBuilder
 {
-    private const TWIPS_PER_INCH = 1440;
+    private const MARGIN_TWIPS = 864;
+
+    private const TIGHT_PARAGRAPH_STYLE = 'Tight';
 
     /**
      * @param  array<string, mixed>  $sections  normalized shape from TailoredResumeSections::normalize()
      */
     public function build(array $sections, string $displayTitle): string
     {
+        // PhpWord defaults to writing raw, unescaped text; without this, any
+        // "&", "<", or ">" in resume content (job titles, skills, etc.)
+        // produces invalid XML that Word reports as a corrupt document.
+        Settings::setOutputEscapingEnabled(true);
+
         $phpWord = new PhpWord;
         $phpWord->getDocInfo()->setTitle($displayTitle);
         $phpWord->setDefaultFontName('Calibri');
-        $phpWord->setDefaultFontSize(11);
-        $phpWord->addTitleStyle(1, ['bold' => true, 'size' => 16], ['spaceAfter' => 120]);
-        $phpWord->addTitleStyle(2, ['bold' => true, 'size' => 12], ['spaceBefore' => 240, 'spaceAfter' => 80]);
+        $phpWord->setDefaultFontSize(10);
+        $phpWord->addTitleStyle(1, ['bold' => true, 'size' => 15], ['spaceAfter' => 80]);
+        $phpWord->addTitleStyle(2, ['bold' => true, 'size' => 11], ['spaceBefore' => 160, 'spaceAfter' => 60]);
+        $phpWord->addParagraphStyle(self::TIGHT_PARAGRAPH_STYLE, ['spaceAfter' => 40, 'spaceBefore' => 0]);
 
         $section = $phpWord->addSection([
             'paperSize' => 'A4',
-            'marginLeft' => self::TWIPS_PER_INCH,
-            'marginRight' => self::TWIPS_PER_INCH,
-            'marginTop' => self::TWIPS_PER_INCH,
-            'marginBottom' => self::TWIPS_PER_INCH,
+            'marginLeft' => self::MARGIN_TWIPS,
+            'marginRight' => self::MARGIN_TWIPS,
+            'marginTop' => self::MARGIN_TWIPS,
+            'marginBottom' => self::MARGIN_TWIPS,
         ]);
 
         $this->addContact($section, $sections['contact']);
@@ -60,7 +68,7 @@ class TailoredResumeDocxBuilder
     }
 
     /**
-     * @param  array{name: ?string, title: ?string, email: ?string, phone: ?string, location: ?string, links: list<string>}  $contact
+     * @param  array{name: ?string, title: ?string, contactLine: ?string}  $contact
      */
     private function addContact(Section $section, array $contact): void
     {
@@ -68,15 +76,10 @@ class TailoredResumeDocxBuilder
             $section->addTitle($contact['name'], 1);
         }
         if ($contact['title'] !== null) {
-            $section->addText($contact['title'], ['italic' => true]);
+            $section->addText($contact['title'], ['italic' => true], self::TIGHT_PARAGRAPH_STYLE);
         }
-
-        $line = implode('  ·  ', array_filter([
-            $contact['location'], $contact['email'], $contact['phone'], ...$contact['links'],
-        ], fn (?string $value): bool => filled($value)));
-
-        if ($line !== '') {
-            $section->addText($line, ['size' => 10]);
+        if ($contact['contactLine'] !== null) {
+            $section->addText($contact['contactLine'], ['size' => 9]);
         }
     }
 
@@ -87,11 +90,11 @@ class TailoredResumeDocxBuilder
         }
 
         $section->addTitle('Summary', 2);
-        $section->addText($summary);
+        $section->addText($summary, [], self::TIGHT_PARAGRAPH_STYLE);
     }
 
     /**
-     * @param  list<array{title: string, company: string, location: ?string, startDate: ?string, endDate: ?string, bullets: list<string>}>  $experience
+     * @param  list<array{heading: string, bullets: list<string>}>  $experience
      */
     private function addExperience(Section $section, array $experience): void
     {
@@ -102,16 +105,15 @@ class TailoredResumeDocxBuilder
         $section->addTitle('Experience', 2);
 
         foreach ($experience as $role) {
-            $heading = TailoredResumeHeading::forRole($role['title'], $role['company'], $role['startDate'], $role['endDate'], $role['location']);
-            $section->addText($heading, ['bold' => true]);
+            $section->addText($role['heading'], ['bold' => true], self::TIGHT_PARAGRAPH_STYLE);
             foreach ($role['bullets'] as $bullet) {
-                $section->addText("- {$bullet}");
+                $section->addText("- {$bullet}", [], self::TIGHT_PARAGRAPH_STYLE);
             }
         }
     }
 
     /**
-     * @param  list<array{degree: string, institution: string, location: ?string, startDate: ?string, endDate: ?string, details: list<string>}>  $education
+     * @param  list<array{heading: string, details: list<string>}>  $education
      */
     private function addEducation(Section $section, array $education): void
     {
@@ -122,10 +124,9 @@ class TailoredResumeDocxBuilder
         $section->addTitle('Education', 2);
 
         foreach ($education as $entry) {
-            $heading = TailoredResumeHeading::forRole($entry['degree'], $entry['institution'], $entry['startDate'], $entry['endDate'], $entry['location']);
-            $section->addText($heading, ['bold' => true]);
+            $section->addText($entry['heading'], ['bold' => true], self::TIGHT_PARAGRAPH_STYLE);
             foreach ($entry['details'] as $detail) {
-                $section->addText("- {$detail}");
+                $section->addText("- {$detail}", [], self::TIGHT_PARAGRAPH_STYLE);
             }
         }
     }
@@ -143,7 +144,7 @@ class TailoredResumeDocxBuilder
 
         foreach ($skills as $group) {
             $items = implode(', ', $group['items']);
-            $section->addText($group['category'] !== null ? "{$group['category']}: {$items}" : $items);
+            $section->addText($group['category'] !== null ? "{$group['category']}: {$items}" : $items, [], self::TIGHT_PARAGRAPH_STYLE);
         }
     }
 
@@ -159,7 +160,7 @@ class TailoredResumeDocxBuilder
 
             $section->addTitle($entry['heading'], 2);
             foreach ($entry['items'] as $item) {
-                $section->addText("- {$item}");
+                $section->addText("- {$item}", [], self::TIGHT_PARAGRAPH_STYLE);
             }
 
             return;

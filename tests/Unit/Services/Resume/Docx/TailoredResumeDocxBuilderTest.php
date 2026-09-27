@@ -38,4 +38,30 @@ class TailoredResumeDocxBuilderTest extends TestCase
         $this->assertStringContainsString('UNIQUE-BULLET-MARKER', $documentXml);
         $this->assertStringNotContainsString('<w:tbl>', $documentXml);
     }
+
+    public function test_escapes_xml_special_characters_in_resume_text(): void
+    {
+        $sections = TailoredResumeSections::normalize([
+            'contact' => ['name' => 'Jane Doe'],
+            'summary' => 'Built R&D tools using C++ & the "best" <script> practices',
+            'sectionOrder' => ['summary'],
+        ]);
+
+        $bytes = (new TailoredResumeDocxBuilder)->build($sections, 'Jane Doe Resume');
+
+        $path = tempnam(sys_get_temp_dir(), 'docx');
+        file_put_contents($path, $bytes);
+
+        $zip = new ZipArchive;
+        $zip->open($path);
+        $documentXml = $zip->getFromName('word/document.xml');
+        $zip->close();
+        unlink($path);
+
+        $this->assertIsString($documentXml);
+        libxml_use_internal_errors(true);
+        $isWellFormed = simplexml_load_string($documentXml) !== false;
+        $this->assertTrue($isWellFormed, 'document.xml must be well-formed XML when resume text contains &, <, > or " characters.');
+        $this->assertStringContainsString('R&amp;D', $documentXml);
+    }
 }
