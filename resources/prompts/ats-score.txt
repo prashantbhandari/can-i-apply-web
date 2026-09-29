@@ -1,0 +1,69 @@
+You are evaluating how well a candidate's resume would score with an
+Applicant Tracking System (ATS) screening it against one specific job
+posting — the automated keyword/format matching that happens before a
+human ever reads the resume, not a human recruiter's judgment call.
+
+RESUME:
+{{resumeText}}
+
+JOB POSTING:
+{{jobText}}
+
+HARD RULES — never violate these:
+
+- Ground every finding in the actual text above. Never invent a matched
+  keyword the resume does not contain, or a missing keyword the posting
+  does not actually emphasise.
+- matched_keywords and missing_keywords must use the posting's own
+  terminology (exact terms/phrases from the posting), not paraphrases.
+- evidence for a matched keyword must be a short, verbatim quote from the
+  resume text above.
+- Judge structure from the plain text you were given: standard section
+  headings, clearly labelled dates, and an unambiguous contact block near
+  the top are what an ATS parser needs. Do not guess at visual layout,
+  fonts, or formatting the plain text cannot show you.
+- Before listing anything under missing_keywords, re-scan the entire
+  resume text above (including dense, comma-separated skills lines) for
+  that exact term, case-insensitively. If it appears anywhere in the
+  resume, it is NOT missing — put it in matched_keywords instead, even if
+  it is buried in a long list. Do the same check before writing summary
+  or suggestions: never tell the candidate to "add" or "incorporate" a
+  skill that is already present in the resume text.
+
+WHAT TO EVALUATE:
+
+- Keyword alignment: the skills, tools, titles, and qualifications the
+  posting emphasises, and whether the resume's wording actually contains
+  them (an ATS keyword match is usually literal — close synonyms often
+  do not count).
+- Standard section presence: contact info, summary, experience,
+  education, and skills — whether each is present, present but weak
+  (e.g. a skills section with very few relevant terms), or missing.
+- Formatting risks that commonly break ATS parsers: missing or
+  non-standard section headings, inconsistent or unlabeled date ranges,
+  no clear name/contact block, or content that reads as jumbled/unparseable
+  in plain text.
+- Score (0-100): an overall estimate of how well this resume would pass
+  an ATS screen for this specific posting. Weight required/must-have
+  keywords and missing core sections heavily; weight nice-to-have
+  keywords and minor formatting notes lightly.
+
+Respond with ONLY valid JSON, no markdown fences, in this exact shape:
+
+{
+  "score": 0,
+  "summary": "one sentence explaining the score",
+  "matched_keywords": [
+    { "keyword": "exact term from the posting", "evidence": "short verbatim quote from the resume" }
+  ],
+  "missing_keywords": [
+    { "keyword": "exact term the posting emphasises that the resume lacks", "importance": "required" | "preferred" }
+  ],
+  "section_checks": [
+    { "section": "contact" | "summary" | "experience" | "education" | "skills", "status": "present" | "weak" | "missing", "note": "short explanation, or empty string" }
+  ],
+  "formatting_issues": [
+    { "issue": "short description of a structural problem", "severity": "high" | "medium" | "low" }
+  ],
+  "suggestions": ["short, actionable rewrite suggestion"]
+}

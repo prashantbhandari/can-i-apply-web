@@ -57,7 +57,7 @@ class ResumeTailor
         $parsed = $this->parser->parse($raw);
         $sections = $parsed === null ? null : TailoredResumeSections::normalize($parsed);
 
-        return TailoredResume::updateOrCreate(
+        $tailoredResume = TailoredResume::updateOrCreate(
             ['analysis_id' => $analysis->id],
             [
                 'resume_id' => $resume->id,
@@ -69,5 +69,10 @@ class ResumeTailor
                 'model' => $settings->model,
             ],
         );
+
+        // Any prior ATS score was calculated against the previous content and no longer applies.
+        $tailoredResume->atsScore?->delete();
+
+        return $tailoredResume;
     }
 }

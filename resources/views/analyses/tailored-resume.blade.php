@@ -41,8 +41,22 @@
                     Regenerate
                 </button>
             </form>
+            <form method="POST" action="{{ route('analyses.tailored-resume.ats-score.store', $analysis) }}" data-loading-text="Scoring…">
+                @csrf
+                <button type="submit" class="btn-secondary shrink-0">
+                    <x-icon name="chart-bar" class="size-4" />
+                    {{ $atsScore ? 'Recalculate ATS score' : 'Analyse ATS score' }}
+                </button>
+            </form>
         </div>
     </div>
+
+    @error('ats_score')
+        <p class="mb-4 flex items-start gap-2.5 rounded-lg border border-danger-border bg-danger-soft px-4 py-3 text-sm text-danger-text">
+            <x-icon name="x-circle" class="mt-0.5 size-4.5 shrink-0" />
+            <span>{{ $message }}</span>
+        </p>
+    @enderror
 
     @if ($tailoredResume->sections === null)
         <p class="mb-4 flex items-start gap-2.5 rounded-lg border border-warning-border bg-warning-soft px-4 py-3 text-sm text-warning-text">
@@ -55,6 +69,12 @@
         <x-icon name="sparkles" class="mt-0.5 size-4.5 shrink-0" />
         <span>Reworded and reordered to match this posting — your skills, experience, and education are unchanged. Review it before you send it anywhere.</span>
     </p>
+
+    @if ($atsScore !== null)
+        <div class="mb-6">
+            <x-ats-score-result :ats-score="$atsScore" />
+        </div>
+    @endif
 
     <form method="POST" action="{{ route('analyses.tailored-resume.update', $analysis) }}" data-loading-text="Saving…">
         @csrf

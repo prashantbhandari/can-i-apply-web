@@ -24,6 +24,8 @@ class AnalysisFactory extends Factory
             'result' => [
                 'verdict' => 'apply',
                 'headline' => 'Remote worldwide role that fits your work authorization.',
+                'role' => null,
+                'company' => null,
                 'posting_status' => 'active',
                 'dealbreakers' => [],
                 'timezone_note' => null,

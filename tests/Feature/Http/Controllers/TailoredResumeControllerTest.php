@@ -3,6 +3,7 @@
 namespace Tests\Feature\Http\Controllers;
 
 use App\Models\Analysis;
+use App\Models\AtsScore;
 use App\Models\LlmSetting;
 use App\Models\Resume;
 use App\Models\TailoredResume;
@@ -190,6 +191,53 @@ class TailoredResumeControllerTest extends TestCase
         $this->get(route('analyses.tailored-resume.show', $analysis))
             ->assertOk()
             ->assertSee('UNIQUE-TAILORED-CONTENT');
+    }
+
+    public function test_show_offers_the_ats_score_button(): void
+    {
+        $analysis = Analysis::factory()->create();
+        TailoredResume::factory()->for($analysis)->create();
+
+        $this->get(route('analyses.tailored-resume.show', $analysis))
+            ->assertOk()
+            ->assertSee(route('analyses.tailored-resume.ats-score.store', $analysis), false);
+    }
+
+    public function test_show_does_not_render_ats_score_section_when_none_exists_yet(): void
+    {
+        $analysis = Analysis::factory()->create();
+        TailoredResume::factory()->for($analysis)->create();
+
+        $this->get(route('analyses.tailored-resume.show', $analysis))
+            ->assertOk()
+            ->assertSee('Analyse ATS score')
+            ->assertDontSee('Recalculate ATS score');
+    }
+
+    public function test_show_displays_an_existing_ats_score_breakdown(): void
+    {
+        $analysis = Analysis::factory()->create();
+        $tailored = TailoredResume::factory()->for($analysis)->create();
+        AtsScore::factory()->for($tailored)->create([
+            'score' => 91,
+            'breakdown' => [
+                'score' => 91,
+                'summary' => 'UNIQUE-ATS-SUMMARY',
+                'matched_keywords' => [['keyword' => '<script>alert(1)</script>', 'evidence' => 'evidence text']],
+                'missing_keywords' => [],
+                'section_checks' => [],
+                'formatting_issues' => [],
+                'suggestions' => [],
+            ],
+        ]);
+
+        $response = $this->get(route('analyses.tailored-resume.show', $analysis));
+
+        $response->assertOk()
+            ->assertSee('91 / 100')
+            ->assertSee('UNIQUE-ATS-SUMMARY')
+            ->assertSee('Recalculate ATS score')
+            ->assertDontSee('<script>alert(1)</script>', false);
     }
 
     public function test_show_offers_word_and_pdf_downloads_when_structured_data_is_available(): void

@@ -42,7 +42,11 @@ class TailoredResumeController extends Controller
         $tailoredResume = $analysis->tailoredResume;
         abort_if($tailoredResume === null, 404);
 
-        return view('analyses.tailored-resume', ['analysis' => $analysis, 'tailoredResume' => $tailoredResume]);
+        return view('analyses.tailored-resume', [
+            'analysis' => $analysis,
+            'tailoredResume' => $tailoredResume,
+            'atsScore' => $tailoredResume->atsScore,
+        ]);
     }
 
     public function update(Analysis $analysis, UpdateTailoredResumeRequest $request): RedirectResponse
@@ -58,6 +62,9 @@ class TailoredResumeController extends Controller
             'sections' => $sections,
             'parse_error' => $sections === null ? 'Could not detect any resume sections in the edited text.' : null,
         ]);
+
+        // Any prior ATS score was calculated against the previous content and no longer applies.
+        $tailoredResume->atsScore?->delete();
 
         return redirect()->route('analyses.tailored-resume.show', $analysis)
             ->with('status', 'Tailored resume updated.');
