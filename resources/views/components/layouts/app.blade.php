@@ -2,11 +2,18 @@
 
 @php
     $navItems = [
-        ['dashboard', 'Dashboard', 'dashboard', 'squares-2x2'],
-        ['analyses.create', 'Analyze', 'analyses.create', 'sparkles'],
-        ['analyses.index', 'History', 'analyses.index', 'clock'],
-        ['profile.edit', 'Profile', 'profile.*', 'user'],
-        ['settings.edit', 'Settings', 'settings.*', 'cog'],
+        ['dashboard', 'Dashboard', ['dashboard'], 'squares-2x2'],
+        ['analyses.create', 'Analyze', ['analyses.create'], 'sparkles'],
+        ['analyses.index', 'History', [
+            'analyses.index',
+            'analyses.show',
+            'analyses.edit',
+            'analyses.reanalyse',
+            'analyses.title.update',
+            'analyses.tailored-resume.*',
+        ], 'clock'],
+        ['profile.edit', 'Profile', ['profile.*'], 'user'],
+        ['settings.edit', 'Settings', ['settings.*'], 'cog'],
     ];
 @endphp
 
@@ -63,8 +70,8 @@
                             data-sidebar-link
                             @class([
                                 'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                                'bg-surface-2 text-ink' => request()->routeIs($pattern),
-                                'text-ink-muted hover:bg-surface-2/60 hover:text-ink' => ! request()->routeIs($pattern),
+                                'bg-surface-2 text-ink' => request()->routeIs(...$pattern),
+                                'text-ink-muted hover:bg-surface-2/60 hover:text-ink' => ! request()->routeIs(...$pattern),
                             ])
                         >
                             <x-icon :name="$icon" class="size-4.5 shrink-0" />
