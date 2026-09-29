@@ -31,13 +31,13 @@
                 <h2 class="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-muted">Keywords</h2>
                 <div class="flex flex-wrap gap-1.5">
                     @foreach ($result['matched_keywords'] as $match)
-                        <span title="{{ $match['evidence'] }}" class="rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success-text ring-1 ring-inset ring-success-border">
+                        <span title="{{ $match['evidence'] }}" class="rounded-full bg-success-soft px-2 py-1 text-xs font-medium text-success-text ring-1 ring-inset ring-success-border">
                             {{ $match['keyword'] }}
                         </span>
                     @endforeach
                     @foreach ($result['missing_keywords'] as $missing)
                         <span @class([
-                            'rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset',
+                            'rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset',
                             'bg-danger-soft text-danger-text ring-danger-border' => $missing['importance'] === 'required',
                             'bg-surface-2 text-ink-muted ring-border' => $missing['importance'] !== 'required',
                         ])>
