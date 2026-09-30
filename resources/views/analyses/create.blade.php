@@ -1,5 +1,5 @@
 <x-layouts.app title="Analyze a job">
-    <div class="max-w-2xl">
+    <div class="max-w-2xl mx-auto">
         <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
             <x-icon name="sparkles" class="size-4" />
             New analysis
