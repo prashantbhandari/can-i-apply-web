@@ -12,8 +12,14 @@
     };
 @endphp
 
-<div class="space-y-4">
-    <div class="flex items-start gap-3 rounded-xl px-5 py-4 {{ $banner[0] }}">
+<details class="card group p-4">
+    <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-ink">
+        ATS Analysis ({{ $score === null ? 'Could not calculate an ATS score' : "{$score} / 100" }})
+        <x-icon name="chevron-down" class="size-4 text-ink-muted transition-transform group-open:rotate-180" />
+    </summary>
+    <div class="space-y-4">
+            
+                <div class="mt-3 flex items-start gap-3 rounded-xl px-5 py-4 {{ $banner[0] }}">
         <x-icon :name="$banner[2]" class="mt-0.5 size-7 shrink-0 {{ $banner[1] }}" />
         <div>
             <p class="text-xl font-extrabold {{ $banner[1] }}">
@@ -106,3 +112,4 @@
         @endif
     @endif
 </div>
+</details>
