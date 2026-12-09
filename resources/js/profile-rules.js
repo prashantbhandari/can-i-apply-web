@@ -4,12 +4,13 @@
 // loads and when the profile is saved) — keep the two in step.
 
 /**
- * Whether any of the five ways of legally doing the job is ticked.
+ * Whether any of the six ways of legally doing the job is ticked.
  */
 export function hasWorkAuthRoute(workAuth) {
     return Boolean(
         workAuth.remoteAnywhere
         || workAuth.remoteRegion
+        || workAuth.onsiteLocal
         || workAuth.sponsorRelocate
         || workAuth.existingAuth
         || workAuth.relocateNoSponsor,
@@ -49,6 +50,7 @@ export function profileFromFormData(formData) {
             workAuth: {
                 remoteAnywhere: flag('location[workAuth][remoteAnywhere]'),
                 remoteRegion: flag('location[workAuth][remoteRegion]'),
+                onsiteLocal: flag('location[workAuth][onsiteLocal]'),
                 sponsorRelocate: flag('location[workAuth][sponsorRelocate]'),
                 existingAuth: flag('location[workAuth][existingAuth]'),
                 relocateNoSponsor: flag('location[workAuth][relocateNoSponsor]'),

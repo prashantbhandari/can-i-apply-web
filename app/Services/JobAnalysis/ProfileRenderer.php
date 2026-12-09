@@ -123,6 +123,7 @@ final class ProfileRenderer
     private function workAuthorization(array $wa): array
     {
         $regions = $wa['remoteRegionList'];
+        $onsite = $wa['onsiteLocalList'];
         $existing = $wa['existingAuthList'];
 
         $out = [
@@ -130,6 +131,9 @@ final class ProfileRenderer
             '- Fully remote, hired from anywhere: '.($wa['remoteAnywhere'] ? 'YES' : 'NO'),
             '- Remote within a region: '.($wa['remoteRegion']
                 ? ($regions !== [] ? implode(', ', $regions) : 'YES (regions unspecified)')
+                : 'NO'),
+            '- On-site or hybrid in a specific location: '.($wa['onsiteLocal']
+                ? ($onsite !== [] ? implode(', ', $onsite) : 'YES (locations unspecified)')
                 : 'NO'),
             '- Visa sponsorship + relocation: '.($wa['sponsorRelocate'] ? 'YES' : 'NO'),
             '- Existing work authorization: '.($wa['existingAuth']
@@ -144,6 +148,9 @@ final class ProfileRenderer
         }
         if ($wa['remoteRegion']) {
             $open[] = 'remote within '.($regions !== [] ? implode(' / ', $regions) : 'a specific region');
+        }
+        if ($wa['onsiteLocal']) {
+            $open[] = 'an on-site or hybrid role in '.($onsite !== [] ? implode(' / ', $onsite) : 'a specific location');
         }
         if ($wa['sponsorRelocate']) {
             $open[] = 'a role that sponsors a visa and relocates the candidate';

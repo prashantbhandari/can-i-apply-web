@@ -1,10 +1,11 @@
 <x-layouts.app title="Tailored resume">
-    <div class="mb-6 flex items-start justify-between gap-4">
-        <div class="min-w-0">
+    <div>
             <a href="{{ route('analyses.show', $analysis) }}" class="inline-flex items-center gap-1 text-xs font-medium text-ink-faint transition-colors hover:text-ink">
                 <x-icon name="chevron-down" class="size-3.5 rotate-90" />
                 Back to analysis
             </a>
+    <div class="mb-6 flex items-start justify-between gap-4">
+        <div class="min-w-0">
             <h1 class="mt-1 truncate text-xl font-bold tracking-tight text-ink">Tailored resume — {{ $analysis->display_title }}</h1>
             <p class="mt-1 text-xs text-ink-faint">
                 Generated {{ $tailoredResume->created_at->diffForHumans() }} · {{ $tailoredResume->model }}
@@ -14,7 +15,6 @@
             <details class="group relative shrink-0" data-dropdown>
                 <summary class="btn-secondary cursor-pointer list-none">
                     <x-icon name="arrow-down-tray" class="size-4" />
-                    Download
                     <x-icon name="chevron-down" class="size-3.5 text-ink-muted transition-transform group-open:rotate-180" />
                 </summary>
                 <div class="absolute right-0 z-10 mt-2 w-40 divide-y divide-border-subtle overflow-hidden rounded-lg border border-border bg-surface shadow-lg">
@@ -38,7 +38,6 @@
                 @csrf
                 <button type="submit" class="btn-secondary shrink-0">
                     <x-icon name="arrow-path" class="size-4" />
-                    Regenerate
                 </button>
             </form>
             <form method="POST" action="{{ route('analyses.tailored-resume.ats-score.store', $analysis) }}" data-loading-text="Scoring…">
@@ -101,4 +100,6 @@
             Delete tailored resume
         </button>
     </form>
+            </div>
+
 </x-layouts.app>
