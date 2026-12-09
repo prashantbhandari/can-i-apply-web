@@ -26,6 +26,9 @@
             @enderror
             <p class="mt-1 text-xs text-ink-faint">
                 {{ $analysis->created_at->diffForHumans() }} · {{ $analysis->model }}
+                @if ($analysis->source_url)
+                    · <a href="{{ $analysis->source_url }}" target="_blank" rel="noopener noreferrer" class="underline hover:text-ink-muted">Original posting</a>
+                @endif
             </p>
         </div>
         <div class="flex shrink-0 items-center gap-2">

@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
  * JSON, in which case `raw` and `parse_error` explain what came back.
  */
 #[Fillable([
-    'job_title', 'job_text', 'verdict', 'result', 'raw', 'parse_error',
+    'job_title', 'source_url', 'job_text', 'verdict', 'result', 'raw', 'parse_error',
     'provider', 'model', 'profile_fingerprint',
 ])]
 class Analysis extends Model

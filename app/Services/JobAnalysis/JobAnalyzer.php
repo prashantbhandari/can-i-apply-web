@@ -70,7 +70,7 @@ class JobAnalyzer
      *
      * @param  array<string, mixed>|null  $result
      */
-    private function deriveTitle(?string $jobTitle, ?array $result): ?string
+    public function deriveTitle(?string $jobTitle, ?array $result): ?string
     {
         if (filled($jobTitle) || $result === null) {
             return $jobTitle;
