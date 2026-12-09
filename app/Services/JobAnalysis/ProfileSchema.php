@@ -165,6 +165,8 @@ final class ProfileSchema
                     'remoteAnywhere' => false,
                     'remoteRegion' => false,
                     'remoteRegionList' => [],
+                    'onsiteLocal' => false,
+                    'onsiteLocalList' => [],
                     'sponsorRelocate' => false,
                     'existingAuth' => false,
                     'existingAuthList' => [],
@@ -252,6 +254,8 @@ final class ProfileSchema
                     'remoteAnywhere' => self::flag($workAuth['remoteAnywhere'] ?? false),
                     'remoteRegion' => self::flag($workAuth['remoteRegion'] ?? false),
                     'remoteRegionList' => self::list($workAuth['remoteRegionList'] ?? []),
+                    'onsiteLocal' => self::flag($workAuth['onsiteLocal'] ?? false),
+                    'onsiteLocalList' => self::list($workAuth['onsiteLocalList'] ?? []),
                     'sponsorRelocate' => self::flag($workAuth['sponsorRelocate'] ?? false),
                     'existingAuth' => self::flag($workAuth['existingAuth'] ?? false),
                     'existingAuthList' => self::list($workAuth['existingAuthList'] ?? []),
@@ -282,7 +286,7 @@ final class ProfileSchema
     }
 
     /**
-     * Whether any of the five ways of legally doing the job is selected.
+     * Whether any of the six ways of legally doing the job is selected.
      *
      * @param  array<string, mixed>  $workAuth
      */
@@ -290,6 +294,7 @@ final class ProfileSchema
     {
         return (bool) ($workAuth['remoteAnywhere'] ?? false)
             || (bool) ($workAuth['remoteRegion'] ?? false)
+            || (bool) ($workAuth['onsiteLocal'] ?? false)
             || (bool) ($workAuth['sponsorRelocate'] ?? false)
             || (bool) ($workAuth['existingAuth'] ?? false)
             || (bool) ($workAuth['relocateNoSponsor'] ?? false);

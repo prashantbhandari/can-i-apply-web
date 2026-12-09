@@ -192,6 +192,11 @@
                             <x-form.tag-input name="location[workAuth][remoteRegionList]" :value="$workAuth['remoteRegionList']" placeholder="Which regions? e.g. EU, UK — press Enter" />
                         </div>
 
+                        <x-form.check name="location[workAuth][onsiteLocal]" label="On-site or hybrid in a specific location" :checked="$workAuth['onsiteLocal']" data-controls="wa-onsiteLocal-sub" />
+                        <div id="wa-onsiteLocal-sub" {{ $isOn('location.workAuth.onsiteLocal', $workAuth['onsiteLocal']) ? '' : 'hidden' }} class="w-full pl-6">
+                            <x-form.tag-input name="location[workAuth][onsiteLocalList]" :value="$workAuth['onsiteLocalList']" placeholder="Which countries or cities? e.g. Nepal, Berlin — press Enter" />
+                        </div>
+
                         <x-form.check name="location[workAuth][sponsorRelocate]" label="Company sponsors a visa and I relocate" :checked="$workAuth['sponsorRelocate']" />
 
                         <x-form.check name="location[workAuth][existingAuth]" label="I already have work authorization" :checked="$workAuth['existingAuth']" data-controls="wa-existingAuth-sub" />

@@ -41,6 +41,8 @@ class UpdateProfileRequest extends FormRequest
             'location.workAuth.remoteAnywhere' => ['boolean'],
             'location.workAuth.remoteRegion' => ['boolean'],
             'location.workAuth.remoteRegionList.*' => ['string', 'max:100'],
+            'location.workAuth.onsiteLocal' => ['boolean'],
+            'location.workAuth.onsiteLocalList.*' => ['string', 'max:100'],
             'location.workAuth.sponsorRelocate' => ['boolean'],
             'location.workAuth.existingAuth' => ['boolean'],
             'location.workAuth.existingAuthList.*' => [Rule::in($enums['existingAuth'])],
