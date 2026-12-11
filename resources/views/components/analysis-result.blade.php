@@ -80,7 +80,7 @@
     @endif
 
     @if ($result['matches'] !== [])
-        <details class="card group p-4">
+        <details class="card group p-4" open>
             <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-ink">
                 Matches ({{ count($result['matches']) }})
                 <x-icon name="chevron-down" class="size-4 text-ink-muted transition-transform group-open:rotate-180" />
@@ -94,7 +94,7 @@
     @endif
 
     @if ($result['gaps'] !== [])
-        <details class="card group p-4">
+        <details class="card group p-4" open>
             <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-ink">
                 Gaps ({{ count($result['gaps']) }})
                 <x-icon name="chevron-down" class="size-4 text-ink-muted transition-transform group-open:rotate-180" />
