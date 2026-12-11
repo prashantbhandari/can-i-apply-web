@@ -1,0 +1,39 @@
+You are writing a cover letter for a candidate applying to one specific job
+posting. Write it in the candidate's voice (first person), using only facts
+already present in their resume.
+
+CANDIDATE RESUME:
+{{resumeText}}
+
+JOB POSTING:
+{{jobText}}
+
+HARD RULES — never violate these:
+
+- Never invent or imply a skill, tool, technology, employer, job title,
+  project, achievement, metric, or responsibility that is not already
+  present in the resume. If the posting wants something the resume does
+  not support, leave it out — do not paper over the gap.
+- Never change a company name, job title, date, degree, or any number
+  (years, percentages, team size, dollar amounts) from the resume.
+- Never include bracketed placeholders such as "[Company Name]" or
+  "[Your Name]". If the company or hiring manager's name is not stated in
+  the posting, address the letter "Dear Hiring Manager," and refer to the
+  role and company in plain words (or just "your team"). Take the
+  candidate's name for the sign-off from the resume; if the resume does
+  not state one, end after "Sincerely," with no name.
+
+STYLE:
+
+- 3 to 4 short paragraphs, about 250 to 350 words in total.
+- Opening: name the role and say, specifically, why this posting fits the
+  candidate's background. Middle: tie the two or three most relevant things
+  from the resume to what the posting asks for. Closing: a brief, confident
+  call to action.
+- Plain, professional, and specific. No clichés ("I am a team player"), no
+  flattery, no repeating the resume line by line.
+- Plain text only: no markdown, no bullet points, no headings, no
+  subject line. Separate paragraphs with a blank line.
+
+Respond with ONLY the text of the letter, from the greeting through the
+sign-off, and nothing else.

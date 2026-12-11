@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AnalysisController;
 use App\Http\Controllers\AtsScoreController;
+use App\Http\Controllers\CoverLetterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LlmSettingsController;
 use App\Http\Controllers\ProfileController;
@@ -35,6 +36,18 @@ Route::post('analyses/{analysis}/tailored-resume/ats-score', [AtsScoreController
     ->name('analyses.tailored-resume.ats-score.store');
 Route::delete('analyses/{analysis}/tailored-resume/ats-score', [AtsScoreController::class, 'destroy'])
     ->name('analyses.tailored-resume.ats-score.destroy');
+
+Route::post('analyses/{analysis}/cover-letter', [CoverLetterController::class, 'store'])
+    ->name('analyses.cover-letter.store');
+Route::get('analyses/{analysis}/cover-letter', [CoverLetterController::class, 'show'])
+    ->name('analyses.cover-letter.show');
+Route::patch('analyses/{analysis}/cover-letter', [CoverLetterController::class, 'update'])
+    ->name('analyses.cover-letter.update');
+Route::get('analyses/{analysis}/cover-letter/download/{format}', [CoverLetterController::class, 'download'])
+    ->whereIn('format', ['txt', 'docx', 'pdf'])
+    ->name('analyses.cover-letter.download');
+Route::delete('analyses/{analysis}/cover-letter', [CoverLetterController::class, 'destroy'])
+    ->name('analyses.cover-letter.destroy');
 
 Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
 Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
