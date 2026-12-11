@@ -24,6 +24,7 @@
                 </span>
             </a>
             <x-tailor-resume-button :analysis="$analysis" />
+            <x-cover-letter-button :analysis="$analysis" />
             <form method="POST" action="{{ route('analyses.destroy', $analysis) }}">
                 @csrf
                 @method('DELETE')

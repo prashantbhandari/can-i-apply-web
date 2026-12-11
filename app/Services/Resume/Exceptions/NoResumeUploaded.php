@@ -6,8 +6,8 @@ use RuntimeException;
 
 class NoResumeUploaded extends RuntimeException
 {
-    public function __construct()
+    public function __construct(string $message = 'Upload a resume before generating a tailored version.')
     {
-        parent::__construct('Upload a resume before generating a tailored version.');
+        parent::__construct($message);
     }
 }

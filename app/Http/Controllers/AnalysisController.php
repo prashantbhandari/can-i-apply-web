@@ -19,7 +19,7 @@ class AnalysisController extends Controller
         return view('analyses.index', [
             'analyses' => Analysis::query()
                 ->select(['id', 'job_title', 'job_text', 'verdict', 'parse_error', 'model', 'created_at'])
-                ->with(['tailoredResume:id,analysis_id'])
+                ->with(['tailoredResume:id,analysis_id', 'coverLetter:id,analysis_id'])
                 ->latest('id')
                 ->paginate(15),
         ]);

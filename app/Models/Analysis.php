@@ -29,6 +29,11 @@ class Analysis extends Model
         return $this->hasOne(TailoredResume::class);
     }
 
+    public function coverLetter(): HasOne
+    {
+        return $this->hasOne(CoverLetter::class);
+    }
+
     /**
      * The given title, or the first line of the posting when none was given.
      *
