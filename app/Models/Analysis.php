@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToUser;
 use Database\Factories\AnalysisFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -21,6 +22,8 @@ use Illuminate\Support\Str;
 ])]
 class Analysis extends Model
 {
+    use BelongsToUser;
+
     /** @use HasFactory<AnalysisFactory> */
     use HasFactory;
 

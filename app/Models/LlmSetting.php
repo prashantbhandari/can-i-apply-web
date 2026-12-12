@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToUser;
 use App\Services\JobAnalysis\Providers\ProviderCatalog;
 use Database\Factories\LlmSettingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -10,14 +11,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Which LLM to call and with what key. There is no auth yet, so a single row
- * is shared by the whole app; LlmSetting::current() returns it, creating it
- * on first use. The API key is encrypted at rest and never serialised.
+ * Which LLM to call and with what key. Each user has one
+ * row; LlmSetting::current() returns the signed-in user's, creating it on
+ * first use. The API key is encrypted at rest and never serialised.
  */
 #[Fillable(['provider', 'api_key', 'model', 'preset', 'base_url'])]
 #[Hidden(['api_key'])]
 class LlmSetting extends Model
 {
+    use BelongsToUser;
+
     /** @use HasFactory<LlmSettingFactory> */
     use HasFactory;
 

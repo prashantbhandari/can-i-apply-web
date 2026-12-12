@@ -2,13 +2,15 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Guards the browser-extension sync API with a shared secret (SYNC_TOKEN).
- * With no token configured the API is switched off and answers 404.
+ * Authenticates the browser-extension sync API with a user's personal token,
+ * generated on the Settings page.
  */
 class EnsureSyncToken
 {
@@ -17,11 +19,12 @@ class EnsureSyncToken
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $expected = (string) config('services.sync.token');
+        $token = (string) $request->bearerToken();
+        $user = $token === '' ? null : User::query()->where('sync_token', hash('sha256', $token))->first();
 
-        abort_if($expected === '', 404);
+        abort_if($user === null, 401, 'Invalid sync token.');
 
-        abort_unless(hash_equals($expected, (string) $request->bearerToken()), 401, 'Invalid sync token.');
+        Auth::setUser($user);
 
         return $next($request);
     }

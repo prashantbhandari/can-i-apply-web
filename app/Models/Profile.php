@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToUser;
 use App\Services\JobAnalysis\ProfileSchema;
 use Database\Factories\ProfileFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -9,12 +10,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The candidate profile. There is no auth yet, so a single row is shared by
- * the whole app; Profile::current() returns it, creating it on first use.
+ * The candidate profile. Each user has one row;
+ * Profile::current() returns the signed-in user's, creating it on first use.
  */
 #[Fillable(['data'])]
 class Profile extends Model
 {
+    use BelongsToUser;
+
     /** @use HasFactory<ProfileFactory> */
     use HasFactory;
 

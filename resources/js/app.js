@@ -160,4 +160,39 @@ document.querySelectorAll('select[data-base-urls]').forEach((select) => {
     });
 });
 
+// A button marked data-copy="<selector>" copies that element's text and shows
+// a tick for a moment. The text is selected first and copied with execCommand
+// when the Clipboard API is missing (pages served over plain HTTP).
+document.querySelectorAll('button[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+        const source = document.querySelector(button.dataset.copy);
+
+        if (! source) {
+            return;
+        }
+
+        window.getSelection().selectAllChildren(source);
+
+        try {
+            if (navigator.clipboard) {
+                await navigator.clipboard.writeText(source.textContent.trim());
+            } else if (! document.execCommand('copy')) {
+                return;
+            }
+        } catch (e) {
+            return;
+        }
+
+        const toggle = () => button.querySelectorAll('svg').forEach((icon) => icon.classList.toggle('hidden'));
+
+        button.disabled = true;
+        toggle();
+        setTimeout(() => {
+            toggle();
+            button.disabled = false;
+        }, 2000);
+    });
+});
+
+import './job-search';
 import './profile-form';

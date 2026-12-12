@@ -5,6 +5,7 @@ namespace Tests\Feature\Http\Controllers;
 use App\Models\LlmSetting;
 use App\Models\Profile;
 use App\Models\Resume;
+use App\Models\User;
 use App\Services\JobAnalysis\ProfileSchema;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\Testing\File as TestingFile;
@@ -18,6 +19,13 @@ class ResumeControllerTest extends TestCase
     use LazilyRefreshDatabase;
 
     private const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create());
+    }
 
     /**
      * @return array<string, mixed>

@@ -7,6 +7,7 @@ use App\Models\AtsScore;
 use App\Models\LlmSetting;
 use App\Models\Resume;
 use App\Models\TailoredResume;
+use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Exceptions;
@@ -20,6 +21,13 @@ class TailoredResumeControllerTest extends TestCase
     use LazilyRefreshDatabase;
 
     private const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create());
+    }
 
     /**
      * @param  array<string, mixed>  $overrides

@@ -4,6 +4,7 @@
     $navItems = [
         ['dashboard', 'Dashboard', ['dashboard'], 'squares-2x2'],
         ['analyses.create', 'Analyze', ['analyses.create'], 'sparkles'],
+        ['job-search.index', 'Job search', ['job-search.*'], 'magnifying-glass'],
         ['analyses.index', 'History', [
             'analyses.index',
             'analyses.show',
@@ -22,9 +23,14 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="color-scheme" content="dark">
 
         <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
+
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
+        <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
         {{-- Restores the sidebar's collapsed width before first paint, so a
              returning visitor doesn't see it flash open then snap shut. --}}
@@ -52,9 +58,7 @@
             >
                 <div class="flex items-center gap-2 px-4 py-4">
                     <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2 font-semibold tracking-tight">
-                        <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-strong text-primary-fg">
-                            <x-icon name="sparkles" class="size-4.5" />
-                        </span>
+                        <img src="{{ asset('favicon.svg') }}" alt="" class="size-8 shrink-0">
                         <span data-sidebar-label class="truncate">{{ config('app.name') }}</span>
                     </a>
                     <button type="button" data-sidebar-close aria-label="Close navigation" class="ml-auto flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-2 hover:text-ink sm:hidden">
@@ -81,6 +85,16 @@
                 </nav>
 
                 <div class="border-t border-border-subtle px-3 py-3">
+                    @if (config('auth.enabled'))
+                        <p data-sidebar-label class="truncate px-3 pb-1 text-xs text-ink-faint">{{ auth()->user()->name }}</p>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" title="Log out" data-sidebar-link class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-2/60 hover:text-ink">
+                                <x-icon name="arrow-right-start-on-rectangle" class="size-4.5 shrink-0" />
+                                <span data-sidebar-label>Log out</span>
+                            </button>
+                        </form>
+                    @endif
                     <button type="button" data-sidebar-toggle title="Toggle sidebar" class="hidden w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-2/60 hover:text-ink sm:flex">
                         <x-icon name="chevron-left" data-sidebar-collapse-icon class="size-4.5 shrink-0 transition-transform" />
                         <span data-sidebar-label>Collapse</span>
@@ -93,6 +107,7 @@
                     <button type="button" data-sidebar-open aria-label="Open navigation" class="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-2 hover:text-ink">
                         <x-icon name="bars" class="size-5" />
                     </button>
+                    <img src="{{ asset('favicon.svg') }}" alt="" class="size-7 shrink-0">
                     <span class="font-semibold tracking-tight">{{ config('app.name') }}</span>
                 </header>
 
