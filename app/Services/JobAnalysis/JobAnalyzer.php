@@ -33,6 +33,21 @@ class JobAnalyzer
      */
     public function analyze(string $jobText, ?string $jobTitle = null): Analysis
     {
+        $analysis = $this->evaluate($jobText, $jobTitle);
+        $analysis->save();
+
+        return $analysis;
+    }
+
+    /**
+     * The same analysis, left unsaved for the caller to keep or discard.
+     *
+     * @throws MissingApiKey
+     * @throws IncompleteProfile
+     * @throws LlmRequestFailed
+     */
+    public function evaluate(string $jobText, ?string $jobTitle = null): Analysis
+    {
         $settings = LlmSetting::current();
         if (! $settings->hasApiKey()) {
             throw new MissingApiKey;
@@ -50,7 +65,7 @@ class JobAnalyzer
         $parsed = $this->parser->parse($raw);
         $result = $parsed === null ? null : AnalysisResult::normalize($parsed);
 
-        return Analysis::create([
+        return new Analysis([
             'job_title' => $this->deriveTitle($jobTitle, $result),
             'job_text' => $jobText,
             'verdict' => $result['verdict'] ?? null,

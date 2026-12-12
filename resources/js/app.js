@@ -194,4 +194,5 @@ document.querySelectorAll('button[data-copy]').forEach((button) => {
     });
 });
 
+import './job-search';
 import './profile-form';

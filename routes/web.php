@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CoverLetterController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\JobSearchController;
 use App\Http\Controllers\LlmSettingsController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
@@ -30,6 +31,11 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('job-search', [JobSearchController::class, 'index'])->name('job-search.index');
+    Route::post('job-search', [JobSearchController::class, 'store'])->name('job-search.store');
+    Route::put('job-search/career-pages', [JobSearchController::class, 'updateCareerPages'])->name('job-search.career-pages.update');
+    Route::post('job-search/{candidate}/analyse', [JobSearchController::class, 'analyse'])->name('job-search.analyse');
 
     Route::resource('analyses', AnalysisController::class)
         ->only(['index', 'create', 'store', 'show', 'destroy']);
