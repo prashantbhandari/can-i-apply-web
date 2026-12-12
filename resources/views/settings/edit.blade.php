@@ -72,7 +72,13 @@
             @if (session('syncToken'))
                 <div role="status" class="rounded-lg border border-success-border bg-success-soft p-3 text-sm text-success-text">
                     <p>Copy it now. It won't be shown again.</p>
-                    <code class="mt-1 block select-all break-all">{{ session('syncToken') }}</code>
+                    <div class="mt-1 flex items-center gap-2">
+                        <code id="sync-token" class="min-w-0 flex-1 select-all break-all">{{ session('syncToken') }}</code>
+                        <button type="button" data-copy="#sync-token" title="Copy token" aria-label="Copy token" class="shrink-0 cursor-pointer rounded-md p-1.5 transition-colors hover:bg-success-border">
+                            <x-icon name="clipboard" data-copy-icon class="size-4.5" />
+                            <x-icon name="check" data-copied-icon class="hidden size-4.5" />
+                        </button>
+                    </div>
                 </div>
             @endif
 

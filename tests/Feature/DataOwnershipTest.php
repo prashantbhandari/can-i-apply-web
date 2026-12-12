@@ -105,6 +105,14 @@ class DataOwnershipTest extends TestCase
         $this->assertDatabaseHas('analyses', ['user_id' => $user->id]);
     }
 
+    public function test_a_new_token_is_shown_with_a_copy_button(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->followingRedirects()
+            ->post(route('settings.sync-token.store'))
+            ->assertSee('data-copy="#sync-token"', false);
+    }
+
     public function test_a_revoked_token_stops_working(): void
     {
         $user = User::factory()->create(['sync_token' => hash('sha256', 'old-token')]);
