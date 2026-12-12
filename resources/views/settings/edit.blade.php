@@ -49,6 +49,19 @@
             <p class="text-sm text-ink-muted">Tests the <em>saved</em> settings, so save first.</p>
         </form>
 
+        <form method="POST" action="{{ route('password.update') }}" class="card mt-8 space-y-4 p-5">
+            @csrf
+            @method('PUT')
+
+            <h2 class="font-semibold text-ink">Change password</h2>
+
+            <x-form.input name="current_password" label="Current password" type="password" required autocomplete="current-password" />
+            <x-form.input name="password" label="New password" type="password" required autocomplete="new-password" hint="At least 8 characters. Your other sessions will be signed out." />
+            <x-form.input name="password_confirmation" label="Confirm new password" type="password" required autocomplete="new-password" />
+
+            <button type="submit" class="btn-primary">Change password</button>
+        </form>
+
         <section class="card mt-8 space-y-3 p-5">
             <h2 class="font-semibold text-ink">Browser extension</h2>
             <p class="text-sm text-ink-muted">

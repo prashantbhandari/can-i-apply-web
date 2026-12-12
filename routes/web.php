@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CoverLetterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LlmSettingsController;
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ResumeController;
 use App\Http\Controllers\SyncTokenController;
@@ -25,7 +26,7 @@ Route::middleware('guest')->group(function (): void {
     });
 });
 
-Route::middleware('auth')->group(function (): void {
+Route::middleware(['auth', 'auth.session'])->group(function (): void {
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -76,6 +77,10 @@ Route::middleware('auth')->group(function (): void {
     Route::get('settings', [LlmSettingsController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [LlmSettingsController::class, 'update'])->name('settings.update');
     Route::post('settings/test', [LlmSettingsController::class, 'test'])->name('settings.test');
+
+    Route::put('password', [PasswordController::class, 'update'])
+        ->middleware('throttle:6,1')
+        ->name('password.update');
 
     Route::post('settings/sync-token', [SyncTokenController::class, 'store'])->name('settings.sync-token.store');
     Route::delete('settings/sync-token', [SyncTokenController::class, 'destroy'])->name('settings.sync-token.destroy');
