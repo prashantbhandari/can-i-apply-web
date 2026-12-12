@@ -6,6 +6,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Login Requirement
+    |--------------------------------------------------------------------------
+    |
+    | Turn this off to use the app without logging in, for a single person
+    | running it locally. See App\Http\Middleware\UseLocalUser.
+    |
+    */
+
+    'enabled' => (bool) env('AUTH_ENABLED', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Authentication Defaults
     |--------------------------------------------------------------------------
     |

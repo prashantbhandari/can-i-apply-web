@@ -4,10 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
-use App\Models\Analysis;
-use App\Models\LlmSetting;
-use App\Models\Profile;
-use App\Models\Resume;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -24,10 +20,11 @@ class RegisteredUserController extends Controller
     public function store(RegisterRequest $request): RedirectResponse
     {
         $user = DB::transaction(function () use ($request): User {
-            $user = User::create($request->validated());
+            $user = User::query()->where('email', User::LOCAL_EMAIL)->first() ?? new User;
+            $user->fill($request->validated())->save();
 
             if (User::count() === 1) {
-                $this->claimUnownedData($user);
+                $user->claimUnownedData();
             }
 
             return $user;
@@ -37,15 +34,5 @@ class RegisteredUserController extends Controller
         $request->session()->regenerate();
 
         return redirect()->route('dashboard');
-    }
-
-    /**
-     * Hand everything saved before accounts existed to the first user.
-     */
-    private function claimUnownedData(User $user): void
-    {
-        foreach ([Profile::class, LlmSetting::class, Resume::class, Analysis::class] as $model) {
-            $model::withoutGlobalScope('owner')->whereNull('user_id')->toBase()->update(['user_id' => $user->id]);
-        }
     }
 }
