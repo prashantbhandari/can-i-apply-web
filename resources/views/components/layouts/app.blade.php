@@ -26,6 +26,10 @@
 
         <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
 
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
+        <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+
         {{-- Restores the sidebar's collapsed width before first paint, so a
              returning visitor doesn't see it flash open then snap shut. --}}
         <script>
@@ -52,9 +56,7 @@
             >
                 <div class="flex items-center gap-2 px-4 py-4">
                     <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2 font-semibold tracking-tight">
-                        <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-strong text-primary-fg">
-                            <x-icon name="sparkles" class="size-4.5" />
-                        </span>
+                        <img src="{{ asset('favicon.svg') }}" alt="" class="size-8 shrink-0">
                         <span data-sidebar-label class="truncate">{{ config('app.name') }}</span>
                     </a>
                     <button type="button" data-sidebar-close aria-label="Close navigation" class="ml-auto flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-2 hover:text-ink sm:hidden">
@@ -101,6 +103,7 @@
                     <button type="button" data-sidebar-open aria-label="Open navigation" class="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-2 hover:text-ink">
                         <x-icon name="bars" class="size-5" />
                     </button>
+                    <img src="{{ asset('favicon.svg') }}" alt="" class="size-7 shrink-0">
                     <span class="font-semibold tracking-tight">{{ config('app.name') }}</span>
                 </header>
 

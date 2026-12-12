@@ -9,15 +9,17 @@
 
         <title>{{ $title }} · {{ config('app.name') }}</title>
 
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
+        <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+
         @fonts
         @vite(['resources/css/app.css'])
     </head>
     <body class="flex min-h-screen items-center justify-center bg-app px-4 py-8 font-sans text-ink antialiased">
         <main class="w-full max-w-sm">
             <div class="mb-6 flex items-center justify-center gap-2 font-semibold tracking-tight">
-                <span class="flex size-8 items-center justify-center rounded-lg bg-primary-strong text-primary-fg">
-                    <x-icon name="sparkles" class="size-4.5" />
-                </span>
+                <img src="{{ asset('favicon.svg') }}" alt="" class="size-8 shrink-0">
                 <span>{{ config('app.name') }}</span>
             </div>
 
