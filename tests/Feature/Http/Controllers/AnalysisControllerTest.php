@@ -5,6 +5,7 @@ namespace Tests\Feature\Http\Controllers;
 use App\Models\Analysis;
 use App\Models\LlmSetting;
 use App\Models\Profile;
+use App\Models\User;
 use App\Services\JobAnalysis\Exceptions\LlmRequestFailed;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -17,6 +18,13 @@ class AnalysisControllerTest extends TestCase
     use LazilyRefreshDatabase;
 
     private const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create());
+    }
 
     /**
      * @param  array<string, mixed>  $overrides

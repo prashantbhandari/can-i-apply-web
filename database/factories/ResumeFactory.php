@@ -3,7 +3,9 @@
 namespace Database\Factories;
 
 use App\Models\Resume;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * @extends Factory<Resume>
@@ -16,6 +18,7 @@ class ResumeFactory extends Factory
     public function definition(): array
     {
         return [
+            'user_id' => Auth::id() ?? User::factory(),
             'original_filename' => 'resume.pdf',
             'path' => 'resumes/'.fake()->uuid().'.pdf',
             'mime_type' => 'application/pdf',

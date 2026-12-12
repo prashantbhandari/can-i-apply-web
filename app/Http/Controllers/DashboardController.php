@@ -28,7 +28,7 @@ class DashboardController extends Controller
                 'caution' => (int) ($verdictCounts['caution'] ?? 0),
                 'skip' => (int) ($verdictCounts['skip'] ?? 0),
             ],
-            'tailoredResumeCount' => TailoredResume::count(),
+            'tailoredResumeCount' => TailoredResume::whereHas('analysis')->count(),
             'completeness' => ProfileSchema::completeness($profile),
             'profileReady' => ProfileSchema::validate($profile)['ok'],
             'resume' => Resume::current(),

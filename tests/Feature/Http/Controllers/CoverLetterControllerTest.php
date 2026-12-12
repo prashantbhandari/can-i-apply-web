@@ -6,6 +6,7 @@ use App\Models\Analysis;
 use App\Models\CoverLetter;
 use App\Models\LlmSetting;
 use App\Models\Resume;
+use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Exceptions;
@@ -19,6 +20,13 @@ class CoverLetterControllerTest extends TestCase
     use LazilyRefreshDatabase;
 
     private const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create());
+    }
 
     private function fakeAnthropic(string $reply, int $status = 200): void
     {

@@ -3,8 +3,10 @@
 namespace Database\Factories;
 
 use App\Models\Profile;
+use App\Models\User;
 use App\Services\JobAnalysis\ProfileSchema;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * @extends Factory<Profile>
@@ -25,7 +27,7 @@ class ProfileFactory extends Factory
         $data['location']['timezone'] = 'Asia/Kathmandu';
         $data['location']['workAuth']['remoteAnywhere'] = true;
 
-        return ['data' => $data];
+        return ['user_id' => Auth::id() ?? User::factory(), 'data' => $data];
     }
 
     /**

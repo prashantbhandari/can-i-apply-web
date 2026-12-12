@@ -5,6 +5,7 @@ namespace Tests\Feature\Http\Controllers;
 use App\Models\Analysis;
 use App\Models\LlmSetting;
 use App\Models\Profile;
+use App\Models\User;
 use App\Services\JobAnalysis\ProfileSchema;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
@@ -13,18 +14,13 @@ class SyncControllerTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
+    private User $user;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        config(['services.sync.token' => 'secret-token']);
-    }
-
-    public function test_api_is_off_when_no_token_is_configured(): void
-    {
-        config(['services.sync.token' => null]);
-
-        $this->getJson('/api/sync/profile')->assertNotFound();
+        $this->user = User::factory()->create(['sync_token' => hash('sha256', 'secret-token')]);
     }
 
     public function test_requests_without_the_right_token_are_rejected(): void
@@ -35,7 +31,7 @@ class SyncControllerTest extends TestCase
 
     public function test_profile_is_returned_with_its_timestamp(): void
     {
-        Profile::factory()->create();
+        Profile::factory()->for($this->user)->create();
 
         $this->withToken('secret-token')->getJson('/api/sync/profile')
             ->assertOk()
@@ -72,7 +68,7 @@ class SyncControllerTest extends TestCase
 
     public function test_settings_never_expose_the_api_key(): void
     {
-        LlmSetting::factory()->create(['api_key' => 'sk-SECRET-1234']);
+        LlmSetting::factory()->for($this->user)->create(['api_key' => 'sk-SECRET-1234']);
 
         $response = $this->withToken('secret-token')->getJson('/api/sync/settings')->assertOk();
 
@@ -81,7 +77,7 @@ class SyncControllerTest extends TestCase
 
     public function test_settings_update_ignores_the_api_key(): void
     {
-        LlmSetting::factory()->create(['api_key' => 'sk-original']);
+        LlmSetting::factory()->for($this->user)->create(['api_key' => 'sk-original']);
 
         $this->withToken('secret-token')->putJson('/api/sync/settings', [
             'provider' => 'gemini',
@@ -96,7 +92,7 @@ class SyncControllerTest extends TestCase
 
     public function test_an_analysis_can_be_saved_from_the_extension(): void
     {
-        Profile::factory()->create();
+        Profile::factory()->for($this->user)->create();
 
         $response = $this->withToken('secret-token')->postJson('/api/sync/analyses', [
             'source_url' => 'https://example.com/jobs/1',

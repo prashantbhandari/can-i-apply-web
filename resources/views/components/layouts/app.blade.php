@@ -81,6 +81,14 @@
                 </nav>
 
                 <div class="border-t border-border-subtle px-3 py-3">
+                    <p data-sidebar-label class="truncate px-3 pb-1 text-xs text-ink-faint">{{ auth()->user()->name }}</p>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" title="Log out" data-sidebar-link class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-2/60 hover:text-ink">
+                            <x-icon name="arrow-right-start-on-rectangle" class="size-4.5 shrink-0" />
+                            <span data-sidebar-label>Log out</span>
+                        </button>
+                    </form>
                     <button type="button" data-sidebar-toggle title="Toggle sidebar" class="hidden w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-2/60 hover:text-ink sm:flex">
                         <x-icon name="chevron-left" data-sidebar-collapse-icon class="size-4.5 shrink-0 transition-transform" />
                         <span data-sidebar-label>Collapse</span>

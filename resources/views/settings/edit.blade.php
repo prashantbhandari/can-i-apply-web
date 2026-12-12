@@ -48,5 +48,35 @@
             </button>
             <p class="text-sm text-ink-muted">Tests the <em>saved</em> settings, so save first.</p>
         </form>
+
+        <section class="card mt-8 space-y-3 p-5">
+            <h2 class="font-semibold text-ink">Browser extension</h2>
+            <p class="text-sm text-ink-muted">
+                Paste a personal token into the extension's “Sync token” field to link it to your account.
+                {{ auth()->user()->sync_token ? 'A token is active; generating a new one replaces it.' : 'No token has been generated yet.' }}
+            </p>
+
+            @if (session('syncToken'))
+                <div role="status" class="rounded-lg border border-success-border bg-success-soft p-3 text-sm text-success-text">
+                    <p>Copy it now. It won't be shown again.</p>
+                    <code class="mt-1 block select-all break-all">{{ session('syncToken') }}</code>
+                </div>
+            @endif
+
+            <div class="flex gap-3">
+                <form method="POST" action="{{ route('settings.sync-token.store') }}">
+                    @csrf
+                    <button type="submit" class="btn-secondary">Generate token</button>
+                </form>
+
+                @if (auth()->user()->sync_token)
+                    <form method="POST" action="{{ route('settings.sync-token.destroy') }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn-ghost">Revoke</button>
+                    </form>
+                @endif
+            </div>
+        </section>
     </div>
 </x-layouts.app>

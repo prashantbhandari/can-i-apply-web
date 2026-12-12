@@ -3,7 +3,9 @@
 namespace Database\Factories;
 
 use App\Models\Analysis;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * @extends Factory<Analysis>
@@ -18,6 +20,7 @@ class AnalysisFactory extends Factory
     public function definition(): array
     {
         return [
+            'user_id' => Auth::id() ?? User::factory(),
             'job_title' => fake()->jobTitle(),
             'job_text' => fake()->paragraphs(6, true),
             'verdict' => 'apply',

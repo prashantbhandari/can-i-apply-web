@@ -3,7 +3,9 @@
 namespace Database\Factories;
 
 use App\Models\LlmSetting;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * @extends Factory<LlmSetting>
@@ -16,6 +18,7 @@ class LlmSettingFactory extends Factory
     public function definition(): array
     {
         return [
+            'user_id' => Auth::id() ?? User::factory(),
             'provider' => 'anthropic',
             'api_key' => 'sk-test-'.fake()->bothify('????????????'),
             'model' => 'claude-sonnet-5',

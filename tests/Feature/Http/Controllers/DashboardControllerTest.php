@@ -7,12 +7,20 @@ use App\Models\LlmSetting;
 use App\Models\Profile;
 use App\Models\Resume;
 use App\Models\TailoredResume;
+use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
 class DashboardControllerTest extends TestCase
 {
     use LazilyRefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create());
+    }
 
     public function test_shows_verdict_counts_and_the_total(): void
     {
