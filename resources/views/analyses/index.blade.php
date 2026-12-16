@@ -33,7 +33,7 @@
             </a>
             <x-tailor-resume-button :analysis="$analysis" />
             <x-cover-letter-button :analysis="$analysis" />
-            <form method="POST" action="{{ route('analyses.destroy', $analysis) }}">
+            <form method="POST" action="{{ route('analyses.destroy', $analysis) }}" data-confirm="Delete this analysis? This can't be undone.">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn-text-danger">
