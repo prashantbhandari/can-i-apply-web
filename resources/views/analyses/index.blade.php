@@ -10,6 +10,14 @@
         </a>
     </div>
 
+    <form method="GET" action="{{ route('analyses.index') }}" class="mt-6 flex gap-2">
+        <input type="search" name="q" value="{{ $search }}" placeholder="Search by job title or posting text…" class="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-primary focus:outline-none">
+        <button type="submit" class="btn-primary shrink-0">Search</button>
+        @if ($search !== '')
+            <a href="{{ route('analyses.index') }}" class="btn-text-danger shrink-0 self-center">Clear</a>
+        @endif
+    </form>
+
     @forelse ($analyses as $analysis)
         @if ($loop->first)
             <ul class="mt-6 divide-y divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-surface">
@@ -25,7 +33,7 @@
             </a>
             <x-tailor-resume-button :analysis="$analysis" />
             <x-cover-letter-button :analysis="$analysis" />
-            <form method="POST" action="{{ route('analyses.destroy', $analysis) }}">
+            <form method="POST" action="{{ route('analyses.destroy', $analysis) }}" data-confirm="Delete this analysis? This can't be undone.">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn-text-danger">
@@ -44,8 +52,12 @@
                 <x-icon name="inbox" class="size-6" />
             </span>
             <p class="text-sm text-ink-muted">
-                Nothing here yet.
-                <a href="{{ route('analyses.create') }}" class="font-medium text-primary underline decoration-primary/40 underline-offset-2 hover:text-primary/80">Analyze your first posting.</a>
+                @if ($search !== '')
+                    No analyses match "{{ $search }}".
+                @else
+                    Nothing here yet.
+                    <a href="{{ route('analyses.create') }}" class="font-medium text-primary underline decoration-primary/40 underline-offset-2 hover:text-primary/80">Analyze your first posting.</a>
+                @endif
             </p>
         </div>
     @endforelse
