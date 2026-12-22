@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CoverLetterController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\JobChatController;
 use App\Http\Controllers\JobSearchController;
 use App\Http\Controllers\LlmSettingsController;
 use App\Http\Controllers\PasswordController;
@@ -60,6 +61,11 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
         ->name('analyses.tailored-resume.ats-score.store');
     Route::delete('analyses/{analysis}/tailored-resume/ats-score', [AtsScoreController::class, 'destroy'])
         ->name('analyses.tailored-resume.ats-score.destroy');
+
+    Route::post('analyses/{analysis}/chat', [JobChatController::class, 'store'])
+        ->name('analyses.chat.store');
+    Route::delete('analyses/{analysis}/chat', [JobChatController::class, 'destroy'])
+        ->name('analyses.chat.destroy');
 
     Route::post('analyses/{analysis}/cover-letter', [CoverLetterController::class, 'store'])
         ->name('analyses.cover-letter.store');
