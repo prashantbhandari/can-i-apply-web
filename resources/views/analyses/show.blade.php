@@ -90,4 +90,7 @@
         </summary>
         <p class="mt-3 whitespace-pre-line text-sm text-ink-muted">{{ $analysis->job_text }}</p>
     </details>
+
+    <x-job-chat :analysis="$analysis" />
+
 </x-layouts.app>

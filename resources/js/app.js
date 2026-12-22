@@ -196,3 +196,57 @@ document.querySelectorAll('button[data-copy]').forEach((button) => {
 
 import './job-search';
 import './profile-form';
+
+// The "ask about this job" chat on an analysis page: Enter sends (Shift+Enter
+// adds a line), a suggestion chip fills the box, the thread opens scrolled to
+// the latest answer, and the pending question is shown while the LLM replies.
+document.querySelectorAll('[data-job-chat]').forEach((chat) => {
+    const thread = chat.querySelector('[data-job-chat-thread]');
+    const input = chat.querySelector('[data-job-chat-input]');
+    const form = input?.form;
+
+    if (! thread || ! input || ! form) {
+        return;
+    }
+
+    thread.scrollTop = thread.scrollHeight;
+
+    input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && ! event.shiftKey && ! event.isComposing) {
+            event.preventDefault();
+            form.requestSubmit();
+        }
+    });
+
+    chat.querySelectorAll('[data-job-chat-suggestion]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+            input.value = chip.textContent.trim();
+            input.focus();
+        });
+    });
+
+    form.addEventListener('submit', (event) => {
+        if (input.value.trim() === '') {
+            event.preventDefault();
+
+            return;
+        }
+
+        chat.querySelector('[data-job-chat-empty]')?.remove();
+
+        const bubble = (text, classes, alignEnd) => {
+            const row = document.createElement('div');
+            row.className = alignEnd ? 'flex justify-end' : 'flex';
+            const p = document.createElement('p');
+            p.className = `max-w-[85%] whitespace-pre-line rounded-xl px-3.5 py-2.5 text-sm ${classes}`;
+            p.textContent = text;
+            row.append(p);
+            thread.append(row);
+        };
+
+        bubble(input.value.trim(), 'bg-primary-strong text-primary-fg', true);
+        bubble('Thinking…', 'bg-surface-2 text-ink-faint animate-pulse', false);
+        thread.scrollTop = thread.scrollHeight;
+        input.readOnly = true;
+    });
+});
