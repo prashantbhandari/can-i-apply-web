@@ -10,14 +10,16 @@ use App\Services\JobAnalysis\Exceptions\LlmRequestFailed;
 use App\Services\JobAnalysis\Exceptions\MissingApiKey;
 use App\Services\JobAnalysis\Providers\LlmProviderFactory;
 use App\Services\Resume\Exceptions\NoResumeUploaded;
+use Closure;
 
 /**
  * Writes a cover letter for one analysed job posting from the candidate's
- * uploaded resume — see resources/prompts/cover-letter.txt for the rules the
- * model is bound to.
+ * uploaded resume, or revises the existing one as the candidate asks — see
+ * resources/prompts/cover-letter.txt and cover-letter-revision.txt for the
+ * rules the model is bound to.
  *
- * There is one cover letter per analysis; generating again replaces the
- * previous result.
+ * There is one cover letter per analysis; generating or revising
+ * replaces the previous result.
  */
 class CoverLetterGenerator
 {
@@ -33,6 +35,33 @@ class CoverLetterGenerator
      */
     public function generate(Analysis $analysis): CoverLetter
     {
+        return $this->write($analysis, fn (string $resumeText): string => $this->prompts->build($resumeText, $analysis->job_text));
+    }
+
+    /**
+     * @throws NoResumeUploaded
+     * @throws MissingApiKey
+     * @throws LlmRequestFailed
+     */
+    public function revise(Analysis $analysis, string $currentLetter, string $instructions): CoverLetter
+    {
+        return $this->write($analysis, fn (string $resumeText): string => $this->prompts->buildRevision(
+            $resumeText,
+            $analysis->job_text,
+            $currentLetter,
+            $instructions,
+        ));
+    }
+
+    /**
+     * @param  Closure(string): string  $buildPrompt  receives the resume text
+     *
+     * @throws NoResumeUploaded
+     * @throws MissingApiKey
+     * @throws LlmRequestFailed
+     */
+    private function write(Analysis $analysis, Closure $buildPrompt): CoverLetter
+    {
         $resume = Resume::current();
         if ($resume === null || trim((string) $resume->extracted_text) === '') {
             throw new NoResumeUploaded('Upload a resume before generating a cover letter.');
@@ -43,7 +72,7 @@ class CoverLetterGenerator
             throw new MissingApiKey;
         }
 
-        $prompt = $this->prompts->build($resume->extracted_text, $analysis->job_text);
+        $prompt = $buildPrompt($resume->extracted_text);
         $content = trim($this->providers->make($settings->provider)->complete($prompt, $settings, json: false));
 
         if ($content === '') {

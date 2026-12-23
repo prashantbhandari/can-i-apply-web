@@ -44,7 +44,7 @@
             @csrf
             @method('PATCH')
             <div class="card p-4">
-                <textarea name="content" rows="22" class="w-full resize-y rounded-lg border border-border bg-surface-2 px-3 py-2.5 text-sm leading-relaxed text-ink">{{ old('content', $coverLetter->content) }}</textarea>
+                <textarea id="cover-letter-content" name="content" rows="22" class="w-full resize-y rounded-lg border border-border bg-surface-2 px-3 py-2.5 text-sm leading-relaxed text-ink">{{ old('content', $coverLetter->content) }}</textarea>
                 @error('content')
                     <p class="mt-2 text-xs text-danger-text">{{ $message }}</p>
                 @enderror
@@ -55,6 +55,40 @@
                     Save changes
                 </button>
             </div>
+        </form>
+
+        <form
+            id="revise"
+            method="POST"
+            action="{{ route('analyses.cover-letter.revise', $analysis) }}"
+            data-loading-text="Rewriting…"
+            class="card mt-6 scroll-mt-6 p-4"
+        >
+            @csrf
+            <input type="hidden" name="content" data-mirror="#cover-letter-content">
+            <label for="instructions" class="flex items-center gap-2 text-sm font-medium text-ink">
+                <x-icon name="sparkles" class="size-4.5 text-ink-muted" />
+                Request changes
+            </label>
+            <p class="mt-1 text-xs text-ink-faint">Describe what to change and the LLM rewrites the letter above, including any edits you haven't saved.</p>
+            <div class="mt-3 flex items-end gap-2">
+                <textarea
+                    id="instructions"
+                    name="instructions"
+                    rows="3"
+                    maxlength="2000"
+                    required
+                    placeholder="e.g. Make it shorter and put more emphasis on my API experience"
+                    class="form-control mt-0 resize-y"
+                >{{ old('instructions') }}</textarea>
+                <button type="submit" class="btn-primary shrink-0">
+                    <x-icon name="arrow-path" class="size-4" />
+                    Regenerate
+                </button>
+            </div>
+            @error('instructions')
+                <p role="alert" class="mt-2 text-xs text-danger-text">{{ $message }}</p>
+            @enderror
         </form>
 
         <form method="POST" action="{{ route('analyses.cover-letter.destroy', $analysis) }}" class="mt-4">

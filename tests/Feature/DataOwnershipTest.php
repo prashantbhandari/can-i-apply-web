@@ -35,6 +35,7 @@ class DataOwnershipTest extends TestCase
             ['post', 'analyses.cover-letter.store', []],
             ['get', 'analyses.cover-letter.show', []],
             ['patch', 'analyses.cover-letter.update', []],
+            ['post', 'analyses.cover-letter.revise', []],
             ['get', 'analyses.cover-letter.download', ['format' => 'txt']],
             ['delete', 'analyses.cover-letter.destroy', []],
         ];

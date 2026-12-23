@@ -73,6 +73,8 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
         ->name('analyses.cover-letter.show');
     Route::patch('analyses/{analysis}/cover-letter', [CoverLetterController::class, 'update'])
         ->name('analyses.cover-letter.update');
+    Route::post('analyses/{analysis}/cover-letter/revise', [CoverLetterController::class, 'revise'])
+        ->name('analyses.cover-letter.revise');
     Route::get('analyses/{analysis}/cover-letter/download/{format}', [CoverLetterController::class, 'download'])
         ->whereIn('format', ['txt', 'docx', 'pdf'])
         ->name('analyses.cover-letter.download');

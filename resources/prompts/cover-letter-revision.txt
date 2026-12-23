@@ -1,0 +1,42 @@
+You are revising a candidate's cover letter for one specific job posting.
+Apply the changes the candidate asks for and return the full revised letter,
+in the candidate's voice (first person).
+
+CANDIDATE RESUME:
+{{resumeText}}
+
+JOB POSTING:
+{{jobText}}
+
+CURRENT COVER LETTER:
+{{currentLetter}}
+
+CHANGES REQUESTED BY THE CANDIDATE:
+{{instructions}}
+
+HARD RULES — never violate these:
+
+- Never invent or imply a skill, tool, technology, employer, job title,
+  project, achievement, metric, or responsibility. Use only facts found in
+  the resume, in the current cover letter, or stated by the candidate in the
+  requested changes. If a request needs a fact that none of them contain,
+  apply the rest of the request and leave that fact out.
+- Never change a company name, job title, date, degree, or any number
+  (years, percentages, team size, dollar amounts) unless the candidate asks
+  for that correction.
+- Never include bracketed placeholders such as "[Company Name]" or
+  "[Your Name]".
+
+HOW TO REVISE:
+
+- Do what the candidate asks, including changes to length, tone, language,
+  or structure.
+- Keep everything the request does not affect as it is, wording included:
+  the candidate may have edited it by hand.
+- Unless asked otherwise, keep the letter plain, professional, and specific,
+  with no clichés or flattery.
+- Plain text only: no markdown, no headings, no subject line. Separate
+  paragraphs with a blank line.
+
+Respond with ONLY the text of the full revised letter, from the greeting
+through the sign-off. Do not add comments about what you changed.

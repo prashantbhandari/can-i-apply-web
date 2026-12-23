@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ReviseCoverLetterRequest;
 use App\Http\Requests\UpdateCoverLetterRequest;
 use App\Models\Analysis;
 use App\Services\CoverLetter\CoverLetterGenerator;
@@ -55,6 +56,33 @@ class CoverLetterController extends Controller
 
         return redirect()->route('analyses.cover-letter.show', $analysis)
             ->with('status', 'Cover letter updated.');
+    }
+
+    public function revise(Analysis $analysis, ReviseCoverLetterRequest $request, CoverLetterGenerator $generator): RedirectResponse
+    {
+        $coverLetter = $analysis->coverLetter;
+        abort_if($coverLetter === null, 404);
+
+        try {
+            $generator->revise(
+                $analysis,
+                trim($request->validated('content') ?? $coverLetter->content),
+                trim($request->validated('instructions')),
+            );
+        } catch (NoResumeUploaded $e) {
+            return redirect()->route('profile.edit')->with('warning', $e->getMessage());
+        } catch (MissingApiKey $e) {
+            return redirect()->route('settings.edit')->with('warning', $e->getMessage());
+        } catch (LlmRequestFailed $e) {
+            report($e);
+
+            return redirect()->to(route('analyses.cover-letter.show', $analysis).'#revise')
+                ->withInput()
+                ->withErrors(['instructions' => 'Could not revise the cover letter. '.$e->getMessage()]);
+        }
+
+        return redirect()->route('analyses.cover-letter.show', $analysis)
+            ->with('status', 'Cover letter revised.');
     }
 
     public function download(Analysis $analysis, string $format, CoverLetterDocxBuilder $docx, CoverLetterPdfBuilder $pdf): Response
