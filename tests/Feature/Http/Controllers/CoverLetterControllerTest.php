@@ -243,6 +243,90 @@ class CoverLetterControllerTest extends TestCase
         $this->assertSame('Keep me', CoverLetter::sole()->content);
     }
 
+    public function test_revise_sends_the_unsaved_letter_and_request_to_the_llm_and_replaces_the_letter(): void
+    {
+        $resume = Resume::factory()->create(['extracted_text' => 'UNIQUE-RESUME-MARKER']);
+        LlmSetting::factory()->create();
+        $analysis = Analysis::factory()->create(['job_text' => 'UNIQUE-JOB-MARKER']);
+        CoverLetter::factory()->for($analysis)->for($resume)->create(['content' => 'OLD-SAVED-VERSION']);
+        $this->fakeAnthropic('  Revised letter.  ');
+
+        $this->post(route('analyses.cover-letter.revise', $analysis), [
+            'content' => 'UNSAVED-LETTER',
+            'instructions' => 'Make it shorter',
+        ])
+            ->assertRedirect(route('analyses.cover-letter.show', $analysis))
+            ->assertSessionHas('status', 'Cover letter revised.');
+
+        Http::assertSent(function (Request $request): bool {
+            $prompt = $request['messages'][0]['content'];
+
+            return str_contains($prompt, 'UNIQUE-RESUME-MARKER')
+                && str_contains($prompt, 'UNIQUE-JOB-MARKER')
+                && str_contains($prompt, 'UNSAVED-LETTER')
+                && ! str_contains($prompt, 'OLD-SAVED-VERSION')
+                && str_contains($prompt, 'Make it shorter');
+        });
+        $this->assertSame('Revised letter.', CoverLetter::sole()->content);
+    }
+
+    public function test_revise_uses_the_saved_letter_when_no_content_is_sent(): void
+    {
+        Resume::factory()->create();
+        LlmSetting::factory()->create();
+        $analysis = Analysis::factory()->create();
+        CoverLetter::factory()->for($analysis)->create(['content' => 'UNIQUE-SAVED-LETTER']);
+        $this->fakeAnthropic('Revised letter.');
+
+        $this->post(route('analyses.cover-letter.revise', $analysis), ['content' => '', 'instructions' => 'Make it shorter'])
+            ->assertSessionHasNoErrors();
+
+        Http::assertSent(fn (Request $request): bool => str_contains($request['messages'][0]['content'], 'UNIQUE-SAVED-LETTER'));
+    }
+
+    public function test_revise_requires_instructions(): void
+    {
+        $analysis = Analysis::factory()->create();
+        CoverLetter::factory()->for($analysis)->create();
+        Http::preventStrayRequests();
+
+        $this->post(route('analyses.cover-letter.revise', $analysis), ['instructions' => ''])
+            ->assertSessionHasErrors(['instructions' => 'Describe the changes you want first.']);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_failed_revision_keeps_the_saved_letter_and_what_the_user_typed(): void
+    {
+        Resume::factory()->create();
+        LlmSetting::factory()->create();
+        $analysis = Analysis::factory()->create();
+        CoverLetter::factory()->for($analysis)->create(['content' => 'Keep me']);
+        Exceptions::fake();
+        $this->fakeAnthropic('', 401);
+
+        $this->post(route('analyses.cover-letter.revise', $analysis), [
+            'content' => 'UNSAVED-LETTER',
+            'instructions' => 'UNIQUE-INSTRUCTIONS',
+        ])
+            ->assertRedirect(route('analyses.cover-letter.show', $analysis).'#revise')
+            ->assertSessionHasErrors('instructions');
+
+        $this->assertSame('Keep me', CoverLetter::sole()->content);
+        $this->get(route('analyses.cover-letter.show', $analysis))
+            ->assertSee('UNSAVED-LETTER')
+            ->assertSee('UNIQUE-INSTRUCTIONS');
+    }
+
+    public function test_revise_returns_404_when_no_cover_letter_exists_yet(): void
+    {
+        $analysis = Analysis::factory()->create();
+        Http::preventStrayRequests();
+
+        $this->post(route('analyses.cover-letter.revise', $analysis), ['instructions' => 'Make it shorter'])
+            ->assertNotFound();
+    }
+
     public function test_destroy_deletes_the_cover_letter(): void
     {
         $analysis = Analysis::factory()->create();

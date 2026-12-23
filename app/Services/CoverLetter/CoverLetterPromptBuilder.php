@@ -3,8 +3,8 @@
 namespace App\Services\CoverLetter;
 
 /**
- * Builds the cover-letter prompt from the candidate's resume text and the
- * target job posting.
+ * Builds the prompts for writing and revising a cover letter from the
+ * candidate's resume text and the target job posting.
  */
 final class CoverLetterPromptBuilder
 {
@@ -19,6 +19,18 @@ final class CoverLetterPromptBuilder
         return strtr($template, [
             '{{resumeText}}' => mb_substr($resumeText, 0, self::MAX_RESUME_TEXT_LENGTH),
             '{{jobText}}' => mb_substr($jobText, 0, self::MAX_JOB_TEXT_LENGTH),
+        ]);
+    }
+
+    public function buildRevision(string $resumeText, string $jobText, string $currentLetter, string $instructions): string
+    {
+        $template = file_get_contents(resource_path('prompts/cover-letter-revision.txt'));
+
+        return strtr($template, [
+            '{{resumeText}}' => mb_substr($resumeText, 0, self::MAX_RESUME_TEXT_LENGTH),
+            '{{jobText}}' => mb_substr($jobText, 0, self::MAX_JOB_TEXT_LENGTH),
+            '{{currentLetter}}' => $currentLetter,
+            '{{instructions}}' => $instructions,
         ]);
     }
 }

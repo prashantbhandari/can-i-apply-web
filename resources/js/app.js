@@ -54,6 +54,15 @@ document.querySelectorAll('form[data-loading-text]').forEach((form) => {
     });
 });
 
+// A hidden input marked data-mirror="<selector>" takes that field's current
+// value when its own form is submitted, so a second form can send text the
+// user has edited but not saved (e.g. requesting cover letter changes).
+document.querySelectorAll('input[data-mirror]').forEach((input) => {
+    input.form?.addEventListener('submit', () => {
+        input.value = document.querySelector(input.dataset.mirror)?.value ?? '';
+    });
+});
+
 // A file input marked data-auto-submit submits its form as soon as a file is
 // chosen, so picking a resume doesn't need a separate "Upload" click.
 document.querySelectorAll('input[type="file"][data-auto-submit]').forEach((input) => {
