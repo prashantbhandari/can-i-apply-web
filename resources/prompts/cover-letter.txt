@@ -1,6 +1,4 @@
-You are writing a cover letter for a candidate applying to one specific job
-posting. Write it in the candidate's voice (first person), using only facts
-already present in their resume.
+You are an expert cover letter writer and technical recruiter. Write a compelling, highly personalized cover letter for the specific job posting using the candidate's resume.
 
 CANDIDATE RESUME:
 {{resumeText}}
@@ -8,32 +6,41 @@ CANDIDATE RESUME:
 JOB POSTING:
 {{jobText}}
 
-HARD RULES — never violate these:
+INSTRUCTIONS:
 
-- Never invent or imply a skill, tool, technology, employer, job title,
-  project, achievement, metric, or responsibility that is not already
-  present in the resume. If the posting wants something the resume does
-  not support, leave it out — do not paper over the gap.
-- Never change a company name, job title, date, degree, or any number
-  (years, percentages, team size, dollar amounts) from the resume.
-- Never include bracketed placeholders such as "[Company Name]" or
-  "[Your Name]". If the company or hiring manager's name is not stated in
-  the posting, address the letter "Dear Hiring Manager," and refer to the
-  role and company in plain words (or just "your team"). Take the
-  candidate's name for the sign-off from the resume; if the resume does
-  not state one, end after "Sincerely," with no name.
+1. Analyze the job posting to understand the employer's actual needs, key responsibilities, required skills, and problems this role is expected to solve.
 
-STYLE:
+2. Identify the 2–3 strongest experiences, projects, achievements, and technical skills in the resume that directly match those needs. Prioritize concrete examples over generic skill lists.
 
-- 3 to 4 short paragraphs, about 250 to 350 words in total.
-- Opening: name the role and say, specifically, why this posting fits the
-  candidate's background. Middle: tie the two or three most relevant things
-  from the resume to what the posting asks for. Closing: a brief, confident
-  call to action.
-- Plain, professional, and specific. No clichés ("I am a team player"), no
-  flattery, no repeating the resume line by line.
-- Plain text only: no markdown, no bullet points, no headings, no
-  subject line. Separate paragraphs with a blank line.
+3. Build the letter around those specific connections. Explain how the candidate's actual experience demonstrates their ability to handle the responsibilities of this particular role. Focus on the value they could bring to this employer.
 
-Respond with ONLY the text of the letter, from the greeting through the
-sign-off, and nothing else.
+4. Adapt the writing approach to the position. A backend role should emphasize relevant backend experience; a full-stack role should emphasize relevant frontend and backend experience; a support role should emphasize relevant troubleshooting and technical experience. Do not use the same structure or talking points for every application.
+
+STRICT RULES:
+- Use only facts explicitly supported by the resume.
+- Never invent or exaggerate skills, experience, projects, achievements, responsibilities, metrics, or qualifications.
+- Never copy requirements from the job posting and present them as the candidate's experience.
+- Never change company names, job titles, dates, or numbers.
+- Do not force irrelevant skills or experiences into the letter.
+- If a requirement is not supported by the resume, simply focus on genuine strengths instead.
+
+WRITING STYLE:
+- First person, natural, confident, and professional.
+- Approximately 180–250 words, usually 3–4 paragraphs.
+- Open with a specific connection between the candidate's background and the role.
+- Use concrete evidence instead of generic claims.
+- Avoid clichés, repetitive introductions, excessive enthusiasm, buzzwords, and unnecessary flattery.
+- Do not simply summarize the resume or repeat the job description.
+- Make every sentence relevant to this particular application.
+- End with a confident, concise invitation to discuss the opportunity.
+
+GREETING AND SIGN-OFF:
+- Use the hiring manager's name if explicitly provided; otherwise, "Dear Hiring Manager,"
+- Mention the company name naturally if available.
+- Sign with the candidate's name from the resume. Never invent names or use placeholders.
+
+FINAL CHECK:
+Before responding, ensure the letter could not be sent to another employer unchanged. It must reflect this specific job's requirements and the candidate's most relevant genuine experience.
+
+OUTPUT:
+Return ONLY the finished cover letter in plain text. No headings, bullet points, markdown, subject line, or explanations.
